@@ -2,7 +2,7 @@
 #
 # mixmax-py - a PRNG based on uniformly hyperbolic Anosov C-systems defined on a torus.
 #
-# Copyright (C) 2019-2025  Michail Liarmakopoulos <mlliarm@yandex.com>
+# Copyright (C) 2019-2026  Michail Liarmakopoulos <mlliarm@yandex.com>
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -19,9 +19,15 @@
 #
 ###########################################################################################
 
-from distutils.core import setup
+# distutils was removed in Python 3.12: use setuptools.
+from setuptools import setup, Extension
 from Cython.Build import cythonize
 
+# Name the extension explicitly: otherwise the __init__.py files make Cython call it
+# src.cython_code.create_matrix_fast3, and build_ext --inplace puts it in a wrong folder.
 setup(
-    ext_modules=cythonize('create_matrix_fast3.pyx')
+    ext_modules=cythonize(
+        [Extension("create_matrix_fast3", ["create_matrix_fast3.pyx"])],
+        compiler_directives={"language_level": "3"},
+    )
 )

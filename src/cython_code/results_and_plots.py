@@ -2,7 +2,7 @@
 #
 # mixmax-py - a PRNG based on uniformly hyperbolic Anosov C-systems defined on a torus.
 #
-# Copyright (C) 2019-2025  Michail Liarmakopoulos <mlliarm@yandex.com>
+# Copyright (C) 2019-2026  Michail Liarmakopoulos <mlliarm@yandex.com>
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -154,7 +154,7 @@ def write_parts_of_eigenvals_to_disk(eigenvals:list, N:int, s:int, m:int) -> Non
             file2.write(str(imag) + "\n")
 
 def print_GPL_msg():
-    msg = "mixmax-py Copyright (c) 2019-2022  Michail Liarmakopoulos <mlliarm@yandex.com>\n\
+    msg = "mixmax-py Copyright (c) 2019-2026  Michail Liarmakopoulos <mlliarm@yandex.com>\n\
     This program comes with ABSOLUTELY NO WARRANTY; for details type `show w'.\n\
     This is free software, and you are welcome to redistribute it\n\
     under certain conditions; type `show c' for details.\n"
