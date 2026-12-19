@@ -2,7 +2,7 @@
 #
 # mixmax-py - a PRNG based on uniformly hyperbolic Anosov C-systems defined on a torus.
 #
-# Copyright (C) 2019-2025  Michail Liarmakopoulos <mlliarm@yandex.com>
+# Copyright (C) 2019-2026  Michail Liarmakopoulos <mlliarm@yandex.com>
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -26,9 +26,10 @@ from utils import save_data as save
 DEFAULT_MATRIX_SIZE = 256 #7307
 DEFAULT_SCALE_FACTOR = -1 #0
 DEFAULT_OFFSET = 1
+SEED = 12345 # fixed, so that runs can be reproduced
 
 N, s, m = DEFAULT_MATRIX_SIZE, DEFAULT_SCALE_FACTOR, DEFAULT_OFFSET
-seed = np.random.rand(N)
+seed = np.random.default_rng(SEED).random(N)
 mixmax = MixMaxPRNG(N, s, m, seed)
 
 # Save floats 

@@ -1,3 +1,13 @@
-# Ignore all the build files after compiling with cython
-src/cython/build/*
-src/cython/create_matrix_fast3.c*
+# Build files from compiling the Cython module
+src/cython_code/build/
+src/cython_code/create_matrix_fast3.c
+src/cython_code/*.so
+src/cython_code/*.pyd
+__pycache__/
+*.egg-info/
+
+# Generated output (plots, run info, random number files)
+*.bin
+runinfo_*.txt
+real_parts_*.txt
+imag_parts_*.txt

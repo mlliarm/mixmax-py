@@ -1,0 +1,47 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "mixmax-py: Construction and spectral analysis of the MIXMAX C-system matrices A(N,s,m)"
+version: 1.0.0
+date-released: "2026-12-19"
+abstract: >-
+  Python and Cython construction of the two- and three-parameter families of MIXMAX
+  C-system operators A(N,s) and A(N,s,m) of Savvidy and Savvidy, with their eigenvalue
+  spectra, Kolmogorov entropy, condition numbers and determinants, plots of the eigenvalues
+  in the complex plane, and a study of parameter values where the floating-point computation
+  fails. Also includes an experimental generator that applies A(N,s,m) on the torus in
+  floating-point arithmetic. This generator is not the MIXMAX generator (which uses exact
+  integer arithmetic modulo 2^61 - 1) and fails the Dieharder tests; a diagnostic script shows
+  why (zero low bits in every output, and rounding errors amplified by the hyperbolic dynamics).
+authors:
+  - family-names: Liarmakopoulos
+    given-names: Michail
+repository-code: "https://github.com/mlliarm/mixmax-py"
+license: GPL-3.0-or-later
+keywords:
+  - MIXMAX
+  - pseudorandom number generator
+  - Anosov C-systems
+  - hyperbolic dynamics
+  - eigenvalues
+  - Kolmogorov entropy
+  - Cython
+references:
+  - type: article
+    title: "Spectrum and entropy of C-systems MIXMAX random number generator"
+    authors:
+      - family-names: Savvidy
+        given-names: Konstantin
+      - family-names: Savvidy
+        given-names: George
+    journal: "Chaos, Solitons & Fractals"
+    year: 2016
+    doi: 10.1016/j.chaos.2016.05.003
+  - type: article
+    title: "The MIXMAX random number generator"
+    authors:
+      - family-names: Savvidy
+        given-names: Konstantin
+    journal: "Computer Physics Communications"
+    year: 2015
+    doi: 10.1016/j.cpc.2015.06.003

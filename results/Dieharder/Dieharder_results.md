@@ -1,5 +1,18 @@
 # Dieharder results
 
+**Read this first.** These results test the experimental floating-point generator in
+`src/mixmax.py`, not the MIXMAX generator, and most failures come from the implementation:
+
+* Every 64-bit number ends in at least 18 zero bits, because it is made from a float64 with
+  53 significant bits (`int(x * 2**64)`), so bit-level tests cannot pass.
+* Rounding errors are amplified by the hyperbolic dynamics and take over the sequence within
+  about 5 steps.
+* 100 million numbers are too few for the full suite: the file was rewound 120 times.
+
+Run `python3 check_float_generator.py` in `src/` to reproduce the first two points, and see the
+README. The run below recorded 23 results (14 failed, 1 weak, 8 passed); the results of the
+later tests were not recorded, only the rewinds of the input file.
+
 ## 1. (256, -1, 1)
 
 When run with `(N, s, m) = (256, -1, 1)` to generate 100M numbers in binary format:
