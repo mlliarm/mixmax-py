@@ -1,4 +1,6 @@
 # mixmax-py
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25440952.svg)](https://doi.org/10.5281/zenodo.25440952)
+
 Construction and spectral analysis of the MIXMAX C-system matrices $A(N,s,m)$ in Python and
 Cython, with an experimental floating-point generator.
 
@@ -129,6 +131,10 @@ Here `-g 201` reads raw binary input from the file given with `-f`, and `-a` run
 
 ## How to cite
 See [`CITATION.cff`](CITATION.cff), or use "Cite this repository" on GitHub.
+
+The project is archived on Zenodo:
+- all versions (resolves to the latest): [10.5281/zenodo.25440952](https://doi.org/10.5281/zenodo.25440952)
+- version 1.0.0: [10.5281/zenodo.25440953](https://doi.org/10.5281/zenodo.25440953)
 
 ## License
 The code is licensed under the GNU General Public License v3.0 or later
