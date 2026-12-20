@@ -274,11 +274,12 @@ The 2026 material for release 1.0.0 (the diagnostic script `check_float_generato
 fixes to the Cython build, the fixed seed, and this README, CITATION.cff and the notes on the
 Dieharder results) was prepared with the help of Claude (Anthropic) and reviewed by the author.
 
-The integer generator of version 2.0 (`src/integer_code/`), its tests (`tests/`), the TestU01
-runner and this README were written with the help of Claude (Anthropic), from the papers [1, 7],
-and reviewed by the author. The first version of the generator output all $N$ components of the
-state vector; it was changed to leave out component 0 after TestU01 Crush found the failures
-described in [Statistical tests](#statistical-tests).
+The integer generator of version 2.0 (`src/integer_code/`), its tests (`tests/`) and the TestU01
+runner were written by Claude (Anthropic) from the papers [1, 7], under the author's direction; the
+author reviewed them and decided the design choices. The README for 2.0 was written with the help
+of Claude and reviewed by the author. The first version of the generator output all $N$
+components of the state vector; it was changed to leave out component 0 after TestU01 Crush found
+the failures described in [Statistical tests](#statistical-tests).
 
 ## Thanks
 To my friend rembesques.
