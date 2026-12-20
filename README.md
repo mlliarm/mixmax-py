@@ -33,7 +33,8 @@ This project contains:
   determinants, with plots of the eigenvalues in the complex plane (`images/`).
 * **A study of parameters where the computation fails**
   ([`Report_on_failing_values.pdf`](Report_on_failing_values.pdf)): for very large $s$
-  (around $10^{16}$) the determinant computed in floating point becomes zero or negative.
+  (around $10^{16}$) or $m$ (from $10^3$ for $N = 8$) the determinant computed in floating
+  point becomes zero or negative.
 * **An experimental generator** (`src/mixmax.py`) that applies $A(N,s,m)$ to a state vector on
   the unit torus in float64 arithmetic, and scripts to test its output with Dieharder and
   TestU01.
