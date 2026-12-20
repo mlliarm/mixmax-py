@@ -21,6 +21,11 @@
  *   python3 -m integer_code.stream N240 1 | ./testu01_stdin smallcrush "MIXMAX N240 seed 1"
  *
  * Batteries: smallcrush, crush, bigcrush. Build with compile_testu01_stdin.sh.
+ *
+ * Single tests of Crush, with the parameters Crush uses, to recheck a suspect p-value:
+ *   maxoft10        sknuth_MaxOft,        N = 5, n = 10^7, r = 0, d = 10^5, t = 10 (Crush test 42)
+ *   weightdistrib8  svaria_WeightDistrib, N = 1, n = 2*10^6, r = 8, k = 256,
+ *                   alpha = 0, beta = 0.125 (Crush test 52)
  */
 
 #include <stdio.h>
@@ -30,6 +35,8 @@
 
 #include "unif01.h"
 #include "bbattery.h"
+#include "sknuth.h"
+#include "svaria.h"
 
 #define BUFFER_WORDS (1 << 16)
 
@@ -52,7 +59,7 @@ static unsigned int next_word(void)
 int main(int argc, char *argv[])
 {
     if (argc < 2) {
-        fprintf(stderr, "usage: %s smallcrush|crush|bigcrush [name]\n", argv[0]);
+        fprintf(stderr, "usage: %s smallcrush|crush|bigcrush|maxoft10|weightdistrib8 [name]\n", argv[0]);
         return EXIT_FAILURE;
     }
     char *name = argc > 2 ? argv[2] : "stdin";
@@ -64,6 +71,10 @@ int main(int argc, char *argv[])
         bbattery_Crush(gen);
     else if (strcmp(argv[1], "bigcrush") == 0)
         bbattery_BigCrush(gen);
+    else if (strcmp(argv[1], "maxoft10") == 0)
+        sknuth_MaxOft(gen, NULL, 5, 10000000, 0, 100000, 10);
+    else if (strcmp(argv[1], "weightdistrib8") == 0)
+        svaria_WeightDistrib(gen, NULL, 1, 2000000, 8, 256, 0.0, 0.125);
     else {
         fprintf(stderr, "unknown battery: %s\n", argv[1]);
         return EXIT_FAILURE;

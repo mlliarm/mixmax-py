@@ -112,22 +112,30 @@ definitions in the papers, with exact integer arithmetic:
 * the matrix agrees with the floating-point construction in `src/python_code/`.
 
 ### Statistical tests
-All results use seed 1 and the 32 most significant bits of each output, fed to the test suites
+All results use seed 1 (unless stated otherwise) and the 32 most significant bits of each output, fed to the test suites
 through stdin. The full reports are in `results/TestU01/` and `results/Dieharder/integer/`.
 
 | Name | SmallCrush | Crush | BigCrush | Dieharder |
 |---|---|---|---|---|
-| `N8` | passed | to run | to run | to run |
-| `N17` | passed | to run | | |
-| `N40` | passed | to run | | |
-| `N60` | passed | to run | | |
-| `N96` | passed | to run | | |
-| `N120` | passed | to run | | |
-| `N240` | passed | to run | to run | to run |
-| `N256` | passed | to run | to run | to run |
-| `N256-large-s` | passed | to run | | |
+| `N8` | passed | passed | to run | to run |
+| `N17` | passed | passed | | |
+| `N40` | passed | passed | | |
+| `N60` | passed | passed | | |
+| `N96` | passed | passed | | |
+| `N120` | passed | passed | | |
+| `N240` | passed | passed | to run | to run |
+| `N256` | passed | passed | to run | to run |
+| `N256-large-s` | passed | passed | | |
 
 As a check of the test setup, a plain counter $0, 1, 2, \dots$ fails all 15 SmallCrush statistics.
+
+Crush computes 144 statistics for each set and lists every p-value outside $[0.001, 0.999]$. Two
+of the 1296 values were listed: MaxOft (Anderson–Darling, $t = 10$) on $N = 8$ with $p = 0.9991$,
+and WeightDistrib ($r = 8$) on $N = 96$ with $p = 1.1 \times 10^{-6}$. Each test was run again on
+its own with seeds 2 to 5 (`results/TestU01/recheck/`): MaxOft gave 0.32, 0.48, 0.89 and 0.22, and
+WeightDistrib gave 0.91, 0.52, 0.37 and 0.9924. Neither value came back, so both are counted as
+chance. A weakness of the generator would give small p-values again, as the Gap test below did for
+the first version, both inside Crush and run on its own.
 
 **Why component 0 is not output.** The first version output all $N$ components. All nine parameter
 sets passed SmallCrush. In Crush, which was run on the first six sets, $N = 8$ failed 15 of the 144
@@ -169,7 +177,9 @@ python3 -m integer_code.stream N240 1 | ../results/scripts/testu01_stdin smallcr
 
 `results/scripts/compile_testu01_stdin.sh` builds `testu01_stdin` against TestU01 installed in
 `~/TestU01` (`results/scripts/prepare_install_build_TestU01.sh` installs it there), and
-`results/scripts/run_integer_mixmax_tests.sh` runs Crush, BigCrush and Dieharder.
+`results/scripts/run_integer_mixmax_tests.sh` runs Crush, BigCrush and Dieharder. `testu01_stdin`
+also runs two single tests of Crush with the parameters Crush uses (`maxoft10` and
+`weightdistrib8`), to recheck a suspect p-value with other seeds.
 
 Run the tests from the repository root:
 

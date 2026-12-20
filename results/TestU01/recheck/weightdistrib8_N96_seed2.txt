@@ -1,0 +1,24 @@
+***********************************************************
+HOST = galois, Linux
+
+MIXMAX N96 seed 2
+
+
+svaria_WeightDistrib test:
+-----------------------------------------------
+   N =  1,  n = 2000000,  r =  8,  k = 256,  Alpha =      0,  Beta =  0.125
+
+
+-----------------------------------------------
+Number of degrees of freedom          :   46
+Chi-square statistic                  :   33.72
+p-value of test                       :    0.91
+
+-----------------------------------------------
+CPU time used                    :  00:00:03.14
+
+Generator state:
+
+
+
+
