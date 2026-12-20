@@ -13,11 +13,15 @@ abstract: >-
   floating-point arithmetic. This generator is not the MIXMAX generator (which uses exact
   integer arithmetic modulo 2^61 - 1) and fails the Dieharder tests; a diagnostic script shows
   why (zero low bits in every output, and rounding errors amplified by the hyperbolic dynamics).
+  The code is licensed under the GNU GPL v3 or later; the report on failing values and the
+  eigenvalue plots in images/ under CC BY 4.0.
 authors:
   - family-names: Liarmakopoulos
     given-names: Michail
 repository-code: "https://github.com/mlliarm/mixmax-py"
-license: GPL-3.0-or-later
+license:
+  - GPL-3.0-or-later
+  - CC-BY-4.0
 keywords:
   - MIXMAX
   - pseudorandom number generator

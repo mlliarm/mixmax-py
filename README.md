@@ -149,7 +149,11 @@ Here `-g 201` reads raw binary input from the file given with `-f`, and `-a` run
 See [`CITATION.cff`](CITATION.cff), or use "Cite this repository" on GitHub.
 
 ## License
-GNU General Public License v3.0 or later. See [`LICENSE`](LICENSE).
+The code is licensed under the GNU General Public License v3.0 or later
+(see [`LICENSE`](LICENSE)). The report
+[`Report_on_failing_values.pdf`](Report_on_failing_values.pdf) and the eigenvalue plots in
+`images/` are licensed under the Creative Commons Attribution 4.0 International licence
+(CC BY 4.0, see [`LICENSE-CC-BY-4.0`](LICENSE-CC-BY-4.0)).
 
 ## AI assistance
 The 2026 material for release 1.0.0 (the diagnostic script `check_float_generator.py`, the
