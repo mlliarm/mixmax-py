@@ -33,7 +33,8 @@ This project contains:
   determinants, with plots of the eigenvalues in the complex plane (`images/`).
 * **A study of parameters where the computation fails**
   ([`Report_on_failing_values.pdf`](Report_on_failing_values.pdf)): for very large $s$
-  (around $10^{16}$) the determinant computed in floating point becomes zero or negative.
+  (around $10^{16}$) or $m$ (from $10^3$ for $N = 8$) the determinant computed in floating
+  point becomes zero or negative.
 * **An experimental generator** (`src/mixmax.py`) that applies $A(N,s,m)$ to a state vector on
   the unit torus in float64 arithmetic, and scripts to test its output with Dieharder and
   TestU01.
@@ -149,7 +150,11 @@ Here `-g 201` reads raw binary input from the file given with `-f`, and `-a` run
 See [`CITATION.cff`](CITATION.cff), or use "Cite this repository" on GitHub.
 
 ## License
-GNU General Public License v3.0 or later. See [`LICENSE`](LICENSE).
+The code is licensed under the GNU General Public License v3.0 or later
+(see [`LICENSE`](LICENSE)). The report
+[`Report_on_failing_values.pdf`](Report_on_failing_values.pdf) and the eigenvalue plots in
+`images/` are licensed under the Creative Commons Attribution 4.0 International licence
+(CC BY 4.0, see [`LICENSE-CC-BY-4.0`](LICENSE-CC-BY-4.0)).
 
 ## AI assistance
 The 2026 material for release 1.0.0 (the diagnostic script `check_float_generator.py`, the
