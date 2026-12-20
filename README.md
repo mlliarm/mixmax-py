@@ -1,133 +1,235 @@
 # mixmax-py
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25440952.svg)](https://doi.org/10.5281/zenodo.25440952)
 
-Construction and spectral analysis of the MIXMAX C-system matrices $A(N,s,m)$ in Python and
-Cython, with an experimental floating-point generator.
+The MIXMAX pseudorandom number generator in exact integer arithmetic modulo $2^{61}-1$, in
+Python and Cython, written from the papers [1, 7]; and the construction and spectral analysis of
+the MIXMAX C-system matrices $A(N,s,m)$.
 
-## What this is, and what it is not
-MIXMAX is a family of pseudorandom number generators based on uniformly hyperbolic Anosov
-C-systems on the torus, introduced by Savvidy and Savvidy [1]. Its operator is an $N \times N$
-integer matrix $A(N,s)$, or $A(N,s,m)$ in the three-parameter family.
+> **Status:** version 2.0, with the integer generator, is in development. Release 1.0.0, archived
+> on Zenodo, has only the matrices, their spectra and an experimental floating-point generator.
 
-This project contains:
-* **The matrices $A(N,s)$ and $A(N,s,m)$**, in pure Python (`src/python_code/create_matrix1.py`) and
-  in Cython (`src/cython_code/create_matrix_fast3.pyx`). With $m = 1$, $A(N,s,1) = A(N,s)$.
-* **Their spectra**: eigenvalues, Kolmogorov (Anosov) entropy, condition numbers and
-  determinants, with plots of the eigenvalues in the complex plane (`images/`).
-* **A study of parameters where the computation fails**
-  ([`Report_on_failing_values.pdf`](Report_on_failing_values.pdf)): for very large $s$
-  (around $10^{16}$) or $m$ (from $10^3$ for $N = 8$) the determinant computed in floating
-  point becomes zero or negative.
-* **An experimental generator** (`src/mixmax.py`) that applies $A(N,s,m)$ to a state vector on
-  the unit torus in float64 arithmetic, and scripts to test its output with Dieharder and
-  TestU01.
+## Contents
+* **The MIXMAX generator** (`src/integer_code/`, new in 2.0): exact arithmetic modulo the prime
+  $p = 2^{61}-1$, an $O(N)$ update, all parameter sets of the papers, a pure Python version and a
+  Cython version that gives the same numbers about 50 times faster.
+* **The matrices $A(N,s)$ and $A(N,s,m)$ and their spectra** (`src/python_code/`,
+  `src/cython_code/`): eigenvalues, Kolmogorov (Anosov) entropy, condition numbers and
+  determinants, with plots of the eigenvalues (`images/`).
+* **A study of parameters where the floating-point computation fails**
+  ([`Report_on_failing_values.pdf`](Report_on_failing_values.pdf)).
+* **The floating-point generator of release 1.0.0** (`src/mixmax.py`), kept as a documented
+  negative result: it is not MIXMAX and fails Dieharder, for reasons explained below.
 
-**The generator is not an implementation of MIXMAX, and it is not a good random number
-generator.** MIXMAX uses exact integer arithmetic modulo the prime $2^{61} - 1$, updates the
-state in $O(N)$ operations using the structure of the matrix, and outputs all $N$ components.
-`mixmax.py` uses floating-point arithmetic, a dense $O(N^2)$ matrix product per step, and
-outputs only the first component. It fails most Dieharder tests (see below). Use the
-reference MIXMAX implementation described in [7] if you need the generator itself.
+## The MIXMAX generator in integer arithmetic
 
-## Results
+### Algorithm
+MIXMAX [1, 7] iterates the linear automorphism of the torus defined by the matrix $A(N,s,m)$ on
+the rational sublattice $u_i = a_i / p$. The state is a vector $a$ of $N$ integers in $[0, p)$ and
+one step is
 
-### Spectra
-The eigenvalue distributions agree with the results of [1]: for the two-parameter family
-they follow the curve of a cardioid, as expected. Other values of $N$ and $s$ give other shapes;
-see `images/` (file names are `N_s_m.png`; `images/512/` has $N = 512$ with $s$ from $10^{13}$ to
+$$a' = A(N,s,m)\thinspace  a \bmod p, \qquad p = 2^{61}-1,$$
+
+with the matrix of [1] eq. 3.12 (for $m = 1$ it is $A(N,s)$ of [7] eq. 2):
+
+$$
+A(N,s,m) = \begin{pmatrix}
+1 & 1 & 1 & 1 & \cdots & 1 & 1 \\
+1 & 2 & 1 & 1 & \cdots & 1 & 1 \\
+1 & m+2+s & 2 & 1 & \cdots & 1 & 1 \\
+1 & 2m+2 & m+2 & 2 & \cdots & 1 & 1 \\
+\vdots & & & & \ddots & & \vdots \\
+1 & (N-2)m+2 & (N-3)m+2 & (N-4)m+2 & \cdots & m+2 & 2
+\end{pmatrix}.
+$$
+
+Its determinant is 1. The product $A\thinspace a$ costs $O(N)$ operations instead of $O(N^2)$: subtracting
+row $i-1$ from row $i$ leaves $m$ times the partial sum $b_{i-1} = a_1 + \dots + a_{i-1}$ plus $a_i$,
+so (counting indices from 0)
+
+$$
+a'_0 = \sum_{j=0}^{N-1} a_j, \qquad
+a'_i = a'_{i-1} + m\thinspace  b_{i-1} + a_i \quad (i = 1, \dots, N-1), \qquad
+a'_2 \leftarrow a'_2 + s\thinspace  a_1,
+$$
+
+all modulo $p$. For $m = 1$ these are eqs. 11–12 of [7]. Eq. 12 of [7] is printed as
+$a'_i \leftarrow a_{i-1} + b_i$; read literally it does not give the matrix of eq. 2, and it must
+be read as $a'_i \leftarrow a'_{i-1} + b_i$.
+
+Because $p = 2^{61}-1$ is a Mersenne prime, $2^{61} \equiv 1 \pmod p$, and a number is reduced
+modulo $p$ by adding its bits above position 61 to its lower 61 bits. The Cython version uses this
+with 64-bit integers, and 128-bit products for the multiplications by $m$ and $s$.
+
+### Parameters
+`PARAMETERS` in `src/integer_code/mixmax_int.py` has the parameter sets of the papers. The
+entropy $h$ and the period $q = (p^N - 1)/(p - 1)$ are the values given in the papers:
+
+| Name | $N$ | $s$ | $m$ | Entropy $h$ | $\log_{10} q$ | Source |
+|---|---|---|---|---|---|---|
+| `N8` | 8 | 0 | $2^{53}+1$ | 220.4 | 129 | [1] Table 3 |
+| `N17` | 17 | 0 | $2^{36}+1$ | 374.3 | 294 | [1] Table 3 |
+| `N40` | 40 | 0 | $2^{42}+1$ | 1106.3 | 716 | [1] Table 3 |
+| `N60` | 60 | 0 | $2^{52}+1$ | 2090.5 | 1083 | [1] Table 3 |
+| `N96` | 96 | 0 | $2^{55}+1$ | 3583.6 | 1745 | [1] Table 3 |
+| `N120` | 120 | 1 | $2^{51}+1$ | 4171.4 | 2185 | [1] Table 3 |
+| `N240` | 240 | 487013230256099140 | $2^{51}+1$ | 8679.2 | 4389 | [1] Table 3 |
+| `N256` | 256 | $-1$ | 1 | 164.5 | 4682 | [1] Table 1, [7] Table 1 |
+| `N256-large-s` | 256 | 487013230256099064 | 1 | 193.6 | 4682 | [1] Table 1 |
+
+[1] describes $N = 240$ as the best of the three-parameter family. `N256` is the original MIXMAX,
+and the parameters used by the floating-point generator of release 1.0.0. The period conditions
+of [7] have not yet been checked independently in this project.
+
+### Choices of this implementation
+The papers define the matrix, the modulus and the recursion, but not how to seed the state or which
+numbers to output. These choices are ours:
+
+* **Seeding:** an integer seed is expanded to $N$ state components with SHA-256. A state vector of
+  $N$ integers, not all zero modulo $p$, can also be given directly.
+* **First output:** the state is multiplied by $A$ once before the first output, so the seed itself
+  is never output.
+* **Outputs:** each step outputs all $N$ components of the new state vector, in order.
+* **Formats:** `next_int()` gives the 61-bit component $a_i \in [0, p-1]$; `next_float()` gives its
+  53 most significant bits as a double in $[0, 1)$, $\lfloor a_i / 2^8 \rfloor \cdot 2^{-53}$, which
+  is exact and never rounds up to 1; `next_uint32()` gives the 32 most significant bits,
+  $\lfloor a_i / 2^{29} \rfloor$.
+
+### How it is checked
+The tests in `tests/` (469 tests, run with `pytest`) check the implementation against the
+definitions in the papers, with exact integer arithmetic:
+
+* the $O(N)$ update equals the dense product $A\thinspace a \bmod p$ for every parameter set of the papers
+  and 180 other cases, including unit vectors and the largest values $a_i = p - 1$;
+* $\det A(N,s,m) = 1$;
+* the characteristic polynomial given by the recursion of [7] eqs. 13–14 equals
+  $\det(xI - A(N,s))$, for $N$ from 4 to 15;
+* the Cython and the pure Python versions give identical sequences;
+* the matrix agrees with the floating-point construction in `src/python_code/`.
+
+### Statistical tests
+All results use seed 1 and the 32 most significant bits of each output, fed to the test suites
+through stdin. The full reports are in `results/TestU01/` and `results/Dieharder/integer/`.
+
+| Name | SmallCrush | Crush | BigCrush | Dieharder |
+|---|---|---|---|---|
+| `N8` | passed | running | running | running |
+| `N17` | passed | running | | |
+| `N40` | passed | running | | |
+| `N60` | passed | running | | |
+| `N96` | passed | running | | |
+| `N120` | passed | running | | |
+| `N240` | passed | running | running | running |
+| `N256` | passed | running | running | running |
+| `N256-large-s` | passed | running | | |
+
+As a check of the test setup, a plain counter $0, 1, 2, \dots$ fails all 15 SmallCrush statistics.
+
+### Usage
+Build the Cython module (optional; needs a C compiler with 128-bit integers, such as gcc or clang):
+
+```bash
+cd src/integer_code
+python3 setup.py build_ext --inplace
+```
+
+From `src/`:
+
+```python
+from integer_code.mixmax_int_fast import MixMaxFast   # or: from integer_code.mixmax_int import MixMax
+
+rng = MixMaxFast.from_name("N240", seed=12345)
+x = rng.next_float()          # a double in [0, 1)
+k = rng.next_int()            # an integer in [0, 2^61 - 2]
+xs = rng.floats(1_000_000)    # numpy arrays (the pure Python version returns lists)
+```
+
+Speed on one core of a desktop computer: about 100 million numbers per second with the Cython
+version, and about 2 million with the pure Python version.
+
+Raw 32-bit output for the test suites, from `src/`:
+
+```bash
+python3 -m integer_code.stream N240 1 | dieharder -g 200 -a
+python3 -m integer_code.stream N240 1 | ../results/scripts/testu01_stdin smallcrush "MIXMAX N240"
+```
+
+`results/scripts/compile_testu01_stdin.sh` builds `testu01_stdin` against TestU01 installed in
+`~/TestU01` (`results/scripts/prepare_install_build_TestU01.sh` installs it there), and
+`results/scripts/run_integer_mixmax_tests.sh` runs Crush, BigCrush and Dieharder.
+
+Run the tests from the repository root:
+
+```bash
+python3 -m pytest tests
+```
+
+## The matrices and their spectra
+
+### Results
+The eigenvalue distributions agree with the results of [1]: for the two-parameter family they
+follow the curve of a cardioid, as expected. Other values of $N$ and $s$ give other shapes; see
+`images/` (file names are `N_s_m.png`; `images/512/` has $N = 512$ with $s$ from $10^{13}$ to
 $10^{14}$). The three-parameter matrices $A(N,s,m)$ are constructed too, but they do not reproduce
 all the results of [1] for that family.
 
-### Failing values
-The report [`Report_on_failing_values.pdf`](Report_on_failing_values.pdf) lists parameter
-values $(N, s, m)$ where the computation fails in floating point, for example a zero or
-negative determinant of $A$, which is unimodular ($\det A = 1$) by construction.
+The report [`Report_on_failing_values.pdf`](Report_on_failing_values.pdf) lists parameter values
+where the computation fails in floating point: for very large $s$ (around $10^{16}$) or $m$ (from
+$10^3$ for $N = 8$) the determinant of $A$, which is 1, is computed as zero or negative.
 
-### The floating-point generator
-With $(N, s, m) = (256, -1, 1)$ and 100 million 64-bit outputs, the Dieharder run recorded 23
-results: 14 failed, 1 was weak and 8 passed. The results of the later tests were not recorded
-([details](results/Dieharder/Dieharder_results.md)). The failures are explained by the
-implementation, not by the C-system itself. `src/check_float_generator.py` shows two causes:
-
-1. **The low bits of every output are zero.** Each float $x \in [0, 1)$ is written as the 64-bit
-   integer $\lfloor x \cdot 2^{64} \rfloor$. A float64 has only 53 significant bits, and the reduction modulo 1
-   after a dot product of size about $10^4$ loses more: in 5000 outputs, every value ended in at
-   least 18 zero bits. Bit-level tests (monobit, rank, bitstream, OPSO, count-the-1s) cannot
-   pass on such numbers.
-2. **Rounding errors take over within a few steps.** The operator is hyperbolic, so it
-   amplifies errors exponentially. A difference of 1 ulp (one unit in the last place) in one
-   component of the seed grows to a difference of 0.5 in the state after 5 steps. The computed
-   sequence follows the rounding errors, not the true orbit on the torus, so none of the
-   properties proven for MIXMAX (period, mixing) apply to it.
-
-In addition, 100 million numbers (800 MB) are too few for the full Dieharder suite: the input
-file was rewound 120 times, and reused input makes tests fail too.
-
-A correct implementation in integer arithmetic modulo $2^{61} - 1$, tested against the reference
-implementation, is left for a future version.
-
-## How to use
-All scripts are run from the folder they are in. Install the dependencies first:
-
-```bash
-pip install -r requirements.txt
-```
-
-### Build the Cython module (optional)
+### Usage
+Build the Cython module (optional):
 
 ```bash
 cd src/cython_code
 python3 setup.py build_ext --inplace
 ```
 
-This builds `create_matrix_fast3` in `src/cython_code/`. Without it, `src/mixmax.py` falls back
-to the pure Python version, which gives the same matrices but is slower for large $N$.
-
-### Eigenvalues, entropy and plots
+Then, for the eigenvalues, entropy and plots:
 
 ```bash
 cd src/cython_code          # needs the Cython module; or: cd src/python_code
 python3 results_and_plots.py 128 1 1     # N s m
 ```
 
-The Cython version saves the plot as `N_s_m.png` and writes the eigenvalues, entropy,
-condition numbers and determinants to `runinfo_N_s_m.txt`, `real_parts_N_s_m.txt` and
-`imag_parts_N_s_m.txt`. The Python version shows the plot and prints the results.
-`src/cython_code/run_tests.py` runs a series of large values of $s$ for $N = 512$.
+The Cython version saves the plot as `N_s_m.png` and writes the eigenvalues, entropy, condition
+numbers and determinants to `runinfo_N_s_m.txt`, `real_parts_N_s_m.txt` and `imag_parts_N_s_m.txt`.
+The Python version shows the plot and prints the results. `src/cython_code/run_tests.py` runs a
+series of large values of $s$ for $N = 512$.
 
-### Check the floating-point generator
+## The floating-point generator of release 1.0.0
+`src/mixmax.py` applies $A(N,s,m)$ to a state vector on the unit torus in float64 arithmetic, with a
+dense $O(N^2)$ product per step, and outputs only the first component. **It is not MIXMAX and not a
+good random number generator**; use the integer generator above instead.
+
+With $(N, s, m) = (256, -1, 1)$ and 100 million 64-bit outputs, its Dieharder run recorded 23
+results: 14 failed, 1 was weak and 8 passed ([details](results/Dieharder/Dieharder_results.md)).
+`src/check_float_generator.py` shows two causes:
+
+1. **The low bits of every output are zero.** Each float $x \in [0, 1)$ is written as the 64-bit
+   integer $\lfloor x \cdot 2^{64} \rfloor$. A float64 has only 53 significant bits, and the
+   reduction modulo 1 after a dot product of size about $10^4$ loses more: in 5000 outputs, every
+   value ended in at least 18 zero bits.
+2. **Rounding errors take over within a few steps.** The operator is hyperbolic, so it amplifies
+   errors exponentially: a difference of 1 ulp in one component of the seed grows to 0.5 after 5
+   steps. The computed sequence follows the rounding errors, not the true orbit on the torus.
+
+In addition, 100 million numbers were too few for the full Dieharder suite: the input file was
+rewound 120 times.
 
 ```bash
 cd src
 python3 check_float_generator.py          # default: 256 -1 1
-python3 check_float_generator.py 512 0 1  # N s m
-```
-
-### Generate numbers and run Dieharder
-`src/main.py` writes 100 million 64-bit numbers (about 800 MB) with $(N, s, m) = (256, -1, 1)$ and
-a fixed seed. It is slow: each number costs a $256 \times 256$ matrix product. Edit `main.py` to change
-the parameters, the count or the output format (`src/utils/save_data.py` also writes text files
-of floats for TestU01 and bit files for NIST).
-
-```bash
-cd src
-python3 main.py
+python3 main.py                           # writes 100 million 64-bit numbers (slow)
 dieharder -g 201 -f Dieharder_64bit_N256_s-1_m1.bin -a
 ```
 
-Here `-g 201` reads raw binary input from the file given with `-f`, and `-a` runs all tests.
-`results/scripts/` has scripts to run Dieharder and to build and run TestU01 SmallCrush.
-
-## Results of statistical tests
-- [Dieharder results](./results/Dieharder/Dieharder_results.md)
-- TestU01 and NIST: not run
-
 ## Dependencies
 * python 3.6+
-* cython>=0.29.26 (only to build the Cython module)
 * numpy>=1.19.5
-* matplotlib>=3.3.4
-* setuptools (only to build the Cython module)
+* matplotlib>=3.3.4 (for the plots)
+* cython>=0.29.26 and setuptools (only to build the Cython modules)
+* pytest>=6.2.5 (only to run the tests)
+* TestU01 and Dieharder (only for the statistical tests)
 
 ## How to cite
 See [`CITATION.cff`](CITATION.cff), or use "Cite this repository" on GitHub.
@@ -147,6 +249,10 @@ The code is licensed under the GNU General Public License v3.0 or later
 The 2026 material for release 1.0.0 (the diagnostic script `check_float_generator.py`, the
 fixes to the Cython build, the fixed seed, and this README, CITATION.cff and the notes on the
 Dieharder results) was prepared with the help of Claude (Anthropic) and reviewed by the author.
+
+The integer generator of version 2.0 (`src/integer_code/`), its tests (`tests/`), the TestU01
+runner and this README were written with the help of Claude (Anthropic), from the papers [1, 7]
+only, and reviewed by the author.
 
 ## Thanks
 To my friend rembesques.
