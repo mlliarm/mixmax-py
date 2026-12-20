@@ -21,12 +21,12 @@ smarsa_BirthdaySpacings test:
 
 ----------------------------------------------------
 Total expected number = N*Lambda      :      27.11
-Total observed number                 :      28
-p-value of test                       :    0.46
+Total observed number                 :      24
+p-value of test                       :    0.68
 
 
 -----------------------------------------------
-CPU time used                    :  00:00:01.64
+CPU time used                    :  00:00:02.25
 
 Generator state:
 
@@ -59,21 +59,21 @@ smultin_Multinomial test:
 Test Results for Collisions
 
 Expected number of collisions = Mu    :     2909.25
-Observed number of collisions         :     2880
-p-value of test                       :    0.70
+Observed number of collisions         :     2842
+p-value of test                       :    0.89
 
 -----------------------------
 Total number of cells containing j balls
 
-  j =  0                              :       4289970176
-  j =  1                              :          4994240
-  j =  2                              :             2880
-  j =  3                              :                0
+  j =  0                              :       4289970138
+  j =  1                              :          4994317
+  j =  2                              :             2840
+  j =  3                              :                1
   j =  4                              :                0
   j =  5                              :                0
 
 -----------------------------------------------
-CPU time used                    :  00:00:01.79
+CPU time used                    :  00:00:01.33
 
 Generator state:
 
@@ -93,11 +93,11 @@ sknuth_Gap test:
 
 -----------------------------------------------
 Number of degrees of freedom          : 1114
-Chi-square statistic                  : 1157.60
-p-value of test                       :    0.18
+Chi-square statistic                  : 1093.49
+p-value of test                       :    0.66
 
 -----------------------------------------------
-CPU time used                    :  00:00:00.52
+CPU time used                    :  00:00:00.79
 
 Generator state:
 
@@ -117,11 +117,11 @@ sknuth_SimpPoker test:
 
 -----------------------------------------------
 Number of degrees of freedom          :   19
-Chi-square statistic                  :   17.29
-p-value of test                       :    0.57
+Chi-square statistic                  :    9.93
+p-value of test                       :    0.95
 
 -----------------------------------------------
-CPU time used                    :  00:00:00.79
+CPU time used                    :  00:00:00.73
 
 Generator state:
 
@@ -141,11 +141,11 @@ sknuth_CouponCollector test:
 
 -----------------------------------------------
 Number of degrees of freedom          :   44
-Chi-square statistic                  :   41.85
-p-value of test                       :    0.56
+Chi-square statistic                  :   45.87
+p-value of test                       :    0.39
 
 -----------------------------------------------
-CPU time used                    :  00:00:00.74
+CPU time used                    :  00:00:00.65
 
 Generator state:
 
@@ -168,17 +168,17 @@ sknuth_MaxOft test:
 
 -----------------------------------------------
 Number of degrees of freedom          : 99999
-Chi-square statistic                  :99384.30
-p-value of test                       :    0.92
+Chi-square statistic                  :99720.80
+p-value of test                       :    0.73
 
 
 -----------------------------------------------
-Anderson-Darling statistic            :   0.026
-p-value of test                       :    0.97
+Anderson-Darling statistic            :    0.11
+p-value of test                       :    0.89
 
 
 -----------------------------------------------
-CPU time used                    :  00:00:01.03
+CPU time used                    :  00:00:00.83
 
 Generator state:
 
@@ -198,11 +198,11 @@ svaria_WeightDistrib test:
 
 -----------------------------------------------
 Number of degrees of freedom          :   41
-Chi-square statistic                  :   33.08
-p-value of test                       :    0.81
+Chi-square statistic                  :   38.01
+p-value of test                       :    0.60
 
 -----------------------------------------------
-CPU time used                    :  00:00:00.92
+CPU time used                    :  00:00:00.79
 
 Generator state:
 
@@ -222,11 +222,11 @@ smarsa_MatrixRank test:
 
 -----------------------------------------------
 Number of degrees of freedom          :    3
-Chi-square statistic                  :    3.00
-p-value of test                       :    0.39
+Chi-square statistic                  :    4.37
+p-value of test                       :    0.22
 
 -----------------------------------------------
-CPU time used                    :  00:00:01.08
+CPU time used                    :  00:00:00.87
 
 Generator state:
 
@@ -248,11 +248,11 @@ sstring_HammingIndep test:
 Counters with expected numbers >= 10
 -----------------------------------------------
 Number of degrees of freedom          : 2209
-Chi-square statistic                  : 2091.08
-p-value of test                       :    0.96
+Chi-square statistic                  : 2266.27
+p-value of test                       :    0.19
 
 -----------------------------------------------
-CPU time used                    :  00:00:01.30
+CPU time used                    :  00:00:00.91
 
 Generator state:
 
@@ -275,44 +275,44 @@ swalk_RandomWalk1 test:
 Test on the values of the Statistic H
 
 Number of degrees of freedom          :   52
-ChiSquare statistic                   :   54.67
-p-value of test                       :    0.37
+ChiSquare statistic                   :   60.34
+p-value of test                       :    0.20
 
 
 -----------------------------------------------
 Test on the values of the Statistic M
 
 Number of degrees of freedom          :   52
-ChiSquare statistic                   :   63.01
-p-value of test                       :    0.14
+ChiSquare statistic                   :   54.20
+p-value of test                       :    0.39
 
 
 -----------------------------------------------
 Test on the values of the Statistic J
 
 Number of degrees of freedom          :   75
-ChiSquare statistic                   :   78.86
-p-value of test                       :    0.36
+ChiSquare statistic                   :   82.45
+p-value of test                       :    0.26
 
 
 -----------------------------------------------
 Test on the values of the Statistic R
 
 Number of degrees of freedom          :   44
-ChiSquare statistic                   :   32.39
-p-value of test                       :    0.90
+ChiSquare statistic                   :   44.25
+p-value of test                       :    0.46
 
 
 -----------------------------------------------
 Test on the values of the Statistic C
 
 Number of degrees of freedom          :   26
-ChiSquare statistic                   :   27.31
-p-value of test                       :    0.39
+ChiSquare statistic                   :   36.86
+p-value of test                       :    0.08
 
 
 -----------------------------------------------
-CPU time used                    :  00:00:01.51
+CPU time used                    :  00:00:01.59
 
 Generator state:
 
@@ -325,7 +325,7 @@ Generator state:
  Version:          TestU01 1.2.3
  Generator:        MIXMAX N256 seed 1
  Number of statistics:  15
- Total CPU time:   00:00:11.38
+ Total CPU time:   00:00:10.76
 
  All tests were passed
 

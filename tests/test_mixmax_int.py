@@ -96,14 +96,25 @@ def test_characteristic_polynomial_free_term_is_det():
         assert characteristic_polynomial(N, -1)[0] == (-1) ** N
 
 
-def test_outputs_are_the_iterated_state_vectors():
+def test_outputs_are_components_1_to_N_minus_1_of_the_iterated_state():
     N, s, m = PARAMETERS["N17"]
     rng = MixMax(N, s, m, seed=42)
     a = seed_vector(42, N)
-    outputs = rng.ints(3 * N)
+    outputs = rng.ints(3 * (N - 1))
     for k in range(3):
         a = multiply(a, s, m)
-        assert outputs[k * N:(k + 1) * N] == a
+        assert outputs[k * (N - 1):(k + 1) * (N - 1)] == a[1:]
+
+
+def test_no_lagged_fibonacci_relation_in_the_output():
+    # With component 0 in the output, x_t = x_{t-1} + x_{t-N} would hold once per
+    # iteration (a'_1 = a'_0 + a_1). Without it, the relation x_t = x_{t-1} + x_{t-L}
+    # must not hold for any lag L near N.
+    N, s, m = PARAMETERS["N8"]
+    x = MixMax(N, s, m, seed=5).ints(200 * (N - 1))
+    for lag in range(N - 2, N + 2):
+        hits = sum((x[t - 1] + x[t - lag]) % P == x[t] for t in range(lag, len(x)))
+        assert hits == 0
 
 
 def test_same_seed_same_sequence_and_different_seeds_differ():

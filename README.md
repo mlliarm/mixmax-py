@@ -53,8 +53,8 @@ a'_2 \leftarrow a'_2 + s\thinspace  a_1,
 $$
 
 all modulo $p$. For $m = 1$ these are eqs. 11–12 of [7]. Eq. 12 of [7] is printed as
-$a'_i \leftarrow a_{i-1} + b_i$; read literally it does not give the matrix of eq. 2, and it must
-be read as $a'_i \leftarrow a'_{i-1} + b_i$.
+$`a'_i \leftarrow a_{i-1} + b_i`$; read literally it does not give the matrix of eq. 2, and it must
+be read as $`a'_i \leftarrow a'_{i-1} + b_i`$.
 
 Because $p = 2^{61}-1$ is a Mersenne prime, $2^{61} \equiv 1 \pmod p$, and a number is reduced
 modulo $p$ by adding its bits above position 61 to its lower 61 bits. The Cython version uses this
@@ -88,14 +88,18 @@ numbers to output. These choices are ours:
   $N$ integers, not all zero modulo $p$, can also be given directly.
 * **First output:** the state is multiplied by $A$ once before the first output, so the seed itself
   is never output.
-* **Outputs:** each step outputs all $N$ components of the new state vector, in order.
+* **Outputs:** each step outputs components $1, \dots, N-1$ of the new state vector, in order;
+  component 0 is not output. Rows 0 and 1 of $A$ differ only in column 1, so $`a'_1 = a'_0 + a_1`$:
+  if $`a'_0`$ were output too, the output would satisfy $x_t = x_{t-1} + x_{t-N}$, the relation of a
+  lagged Fibonacci generator with lags 1 and $N$. Our first version did output all $N$ components,
+  and TestU01 Crush caught it (see below).
 * **Formats:** `next_int()` gives the 61-bit component $a_i \in [0, p-1]$; `next_float()` gives its
   53 most significant bits as a double in $[0, 1)$, $\lfloor a_i / 2^8 \rfloor \cdot 2^{-53}$, which
   is exact and never rounds up to 1; `next_uint32()` gives the 32 most significant bits,
   $\lfloor a_i / 2^{29} \rfloor$.
 
 ### How it is checked
-The tests in `tests/` (469 tests, run with `pytest`) check the implementation against the
+The tests in `tests/` (470 tests, run with `pytest`) check the implementation against the
 definitions in the papers, with exact integer arithmetic:
 
 * the $O(N)$ update equals the dense product $A\thinspace a \bmod p$ for every parameter set of the papers
@@ -104,6 +108,7 @@ definitions in the papers, with exact integer arithmetic:
 * the characteristic polynomial given by the recursion of [7] eqs. 13–14 equals
   $\det(xI - A(N,s))$, for $N$ from 4 to 15;
 * the Cython and the pure Python versions give identical sequences;
+* the output has no relation $x_t = x_{t-1} + x_{t-L}$ for lags $L$ near $N$;
 * the matrix agrees with the floating-point construction in `src/python_code/`.
 
 ### Statistical tests
@@ -112,17 +117,24 @@ through stdin. The full reports are in `results/TestU01/` and `results/Dieharder
 
 | Name | SmallCrush | Crush | BigCrush | Dieharder |
 |---|---|---|---|---|
-| `N8` | passed | running | running | running |
-| `N17` | passed | running | | |
-| `N40` | passed | running | | |
-| `N60` | passed | running | | |
-| `N96` | passed | running | | |
-| `N120` | passed | running | | |
-| `N240` | passed | running | running | running |
-| `N256` | passed | running | running | running |
-| `N256-large-s` | passed | running | | |
+| `N8` | passed | to run | to run | to run |
+| `N17` | passed | to run | | |
+| `N40` | passed | to run | | |
+| `N60` | passed | to run | | |
+| `N96` | passed | to run | | |
+| `N120` | passed | to run | | |
+| `N240` | passed | to run | to run | to run |
+| `N256` | passed | to run | to run | to run |
+| `N256-large-s` | passed | to run | | |
 
 As a check of the test setup, a plain counter $0, 1, 2, \dots$ fails all 15 SmallCrush statistics.
+
+**Why component 0 is not output.** The first version output all $N$ components. All nine parameter
+sets passed SmallCrush, but in Crush $N = 8$ failed 16 statistics (among them the Gap test, with
+$\chi^2 = 18283$ for 106 degrees of freedom) and $N = 17$ failed 3, while the larger $N$ passed. The
+cause is the relation $x_t = x_{t-1} + x_{t-N}$ described above, which the Gap test detects when the
+lag $N$ is small. Without component 0, the same Gap test on $N = 8$ gives $\chi^2 = 125$
+($p = 0.10$). The results of the first version are kept in `results/TestU01/all-components/`.
 
 ### Usage
 Build the Cython module (optional; needs a C compiler with 128-bit integers, such as gcc or clang):

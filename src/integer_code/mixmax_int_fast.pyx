@@ -126,7 +126,7 @@ cdef class MixMaxFast:
             b = mixmax_addmod(b, ai)
         if self.s_mod != 0:
             self.a[2] = mixmax_addmod(self.a[2], mixmax_mulmod(self.s_mod, a1))
-        self.index = 0
+        self.index = 1                      # component 0 is not output
 
     def iterate(self):
         self._iterate()

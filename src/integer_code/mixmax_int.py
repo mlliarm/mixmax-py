@@ -51,7 +51,13 @@ The following are choices of this implementation, not prescribed by the papers:
     vector (N integers, not all zero modulo p) can also be given directly.
   * The state is multiplied by A once before the first output, so the seed vector itself
     is never output.
-  * Every iteration outputs all N components of the new state vector, in order.
+  * Every iteration outputs components 1 ... N-1 of the new state vector, in order;
+    component 0 is not output. Rows 0 and 1 of A differ only in column 1, so
+    a'_1 = a'_0 + a_1: if a'_0 were output too, the output sequence would satisfy the
+    three-term relation x_t = x_{t-1} + x_{t-N}, the structure of a lagged Fibonacci
+    generator with lags 1 and N. With all N components output, N = 8 failed 16 statistics
+    of TestU01 Crush (Gap: chi-square 18283 for 106 degrees of freedom); without
+    component 0 the same Gap test gives chi-square 125 (p = 0.10).
   * next_float() returns the 53 most significant of the 61 bits of a_i as a double in
     [0, 1): (a_i >> 8) * 2^-53, which is exact; next_uint32() returns the 32 most
     significant bits, a_i >> 29. (Dividing by p in floating point instead could round
@@ -216,9 +222,9 @@ class MixMax:
         return list(self._state)
 
     def iterate(self) -> None:
-        """Apply the matrix once: a <- A a mod p. The next output is the new a_0."""
+        """Apply the matrix once: a <- A a mod p. The next output is the new a_1."""
         self._state = multiply(self._state, self.s, self.m)
-        self._index = 0
+        self._index = 1                     # component 0 is not output
 
     def next_int(self) -> int:
         """The next state component, an integer in [0, p - 1]."""
