@@ -1,6 +1,6 @@
 ##########################################################################################
 #
-# mixmax-py - a PRNG based on uniformly hyperbolic Anosov C-systems defined on a torus.
+# mixmax-py - construction and spectral analysis of the MIXMAX C-system matrices A(N,s,m).
 #
 # Copyright (C) 2019-2026  Michail Liarmakopoulos <mlliarm@yandex.com>
 #
