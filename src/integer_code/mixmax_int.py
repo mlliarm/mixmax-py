@@ -109,27 +109,28 @@ def dense_multiply(A: list, a: list) -> list:
     return [sum(Aij * aj for Aij, aj in zip(row, a)) % P for row in A]
 
 
-def multiply(a: list, s: int, m: int) -> list:
+def multiply(a: list, s: int, m: int, p: int = P) -> list:
     """
     A(N, s, m) a mod p in O(N) operations, for a list a of N integers in [0, p).
-    See the module docstring for the derivation.
+    See the module docstring for the derivation. The modulus is p = 2^61 - 1 unless
+    another prime is given (the period checks use small primes in their tests).
     """
     N = len(a)
     if N < 3:
         raise ValueError("N must be at least 3")
-    s %= P
-    m %= P
+    s %= p
+    m %= p
     new = [0] * N
-    prev = sum(a) % P
+    prev = sum(a) % p
     new[0] = prev
     b = 0                                   # b = a_1 + ... + a_{i-1}
     for i in range(1, N):
         ai = a[i]
-        prev = (prev + m * b + ai) % P
+        prev = (prev + m * b + ai) % p
         new[i] = prev
-        b = (b + ai) % P
+        b = (b + ai) % p
     if s:
-        new[2] = (new[2] + s * a[1]) % P
+        new[2] = (new[2] + s * a[1]) % p
     return new
 
 

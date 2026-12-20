@@ -1,0 +1,275 @@
+Period checks for the MIXMAX matrices A(N,s,m) modulo p = 2^61 - 1
+(src/integer_code/period.py; see its docstring for the method)
+
+Validation: the rows of [1] Table 1 (m = 1) with N <= 256
+
+[1] Table 1, q / period = 4: N = 10, s = -1, m = 1
+  characteristic polynomial: irreducible modulo p
+  q = (p^N - 1)/(p - 1), log10 q = 165.27; q = product of Phi_d(p):
+    Phi_2(p) = 2^61
+    Phi_5(p) = 5 * 131 * 431 * 1871 * c5   (c5: 216 bits, composite, no prime factor below 5000001)
+    Phi_10(p) = 81101 * 90911 * c10   (c10: 212 bits, composite, no prime factor below 10000001)
+  2^61 divides q, but only 2^59 divides the period
+  x^(q/c) != 1 for every cofactor c: each shares a prime factor with the period
+  RESULT: q / period = 4, or 4 times a product of primes above 5000001
+          period > 224494...607040 (37 digits) * 5000001^2, i.e. log10(period) > 49.7 (proved)
+  (1 s)
+
+[1] Table 1, q / period = 32: N = 16, s = 6, m = 1
+  characteristic polynomial: irreducible modulo p
+  q = (p^N - 1)/(p - 1), log10 q = 275.44; q = product of Phi_d(p):
+    Phi_2(p) = 2^61
+    Phi_4(p) = 2 * 2113 * 3389 * 91961 * 403696...809213 (25 digits)
+    Phi_8(p) = 2 * 337 * c8   (c8: 235 bits, probable prime, no prime factor below 8000001)
+    Phi_16(p) = 2 * 17 * 449 * c16   (c16: 475 bits, composite, no prime factor below 16000001)
+  2^64 divides q, but only 2^59 divides the period
+  x^(q/c) != 1 for every cofactor c: each shares a prime factor with the period
+  RESULT: q / period = 32, or 32 times a product of primes above 8000001
+          period > 394207...965248 (61 digits) * 8000001^2, i.e. log10(period) > 74.4 (proved)
+  (22 s)
+
+[1] Table 1, q / period = 4: N = 40, s = 1, m = 1
+  characteristic polynomial: irreducible modulo p
+  q = (p^N - 1)/(p - 1), log10 q = 716.15; q = product of Phi_d(p):
+    Phi_2(p) = 2^61
+    Phi_4(p) = 2 * 2113 * 3389 * 91961 * 403696...809213 (25 digits)
+    Phi_5(p) = 5 * 131 * 431 * 1871 * c5   (c5: 216 bits, composite, no prime factor below 5000001)
+    Phi_8(p) = 2 * 337 * c8   (c8: 235 bits, probable prime, no prime factor below 8000001)
+    Phi_10(p) = 81101 * 90911 * c10   (c10: 212 bits, composite, no prime factor below 10000001)
+    Phi_20(p) = 11599261 * c20   (c20: 465 bits, composite, no prime factor below 20000001)
+    Phi_40(p) = 60521 * c40   (c40: 961 bits, composite, no prime factor below 40000001)
+  2^63 divides q, but only 2^61 divides the period
+  x^(q/c) != 1 for every cofactor c: each shares a prime factor with the period
+  RESULT: q / period = 4, or 4 times a product of primes above 5000001
+          period > 564755...195520 (88 digits) * 5000001^5, i.e. log10(period) > 121.2 (proved)
+  (3 s)
+
+[1] Table 1, q / period = 4: N = 44, s = 0, m = 1
+  characteristic polynomial: irreducible modulo p
+  q = (p^N - 1)/(p - 1), log10 q = 789.60; q = product of Phi_d(p):
+    Phi_2(p) = 2^61
+    Phi_4(p) = 2 * 2113 * 3389 * 91961 * 403696...809213 (25 digits)
+    Phi_11(p) = 11 * 617 * c11   (c11: 598 bits, composite, no prime factor below 11000001)
+    Phi_22(p) = 23 * 67 * c22   (c22: 600 bits, composite, no prime factor below 22000001)
+    Phi_44(p) = 514669 * c44   (c44: 1202 bits, composite, no prime factor below 44000001)
+  2^62 divides q, but only 2^60 divides the period
+  x^(q/c) != 1 for every cofactor c: each shares a prime factor with the period
+  RESULT: q / period = 4, or 4 times a product of primes above 11000001
+          period > 164982...475648 (68 digits) * 11000001^3, i.e. log10(period) > 88.3 (proved)
+  (3 s)
+
+[1] Table 1, q / period = 8: N = 64, s = 6, m = 1
+  characteristic polynomial: irreducible modulo p
+  q = (p^N - 1)/(p - 1), log10 q = 1156.86; q = product of Phi_d(p):
+    Phi_2(p) = 2^61
+    Phi_4(p) = 2 * 2113 * 3389 * 91961 * 403696...809213 (25 digits)
+    Phi_8(p) = 2 * 337 * c8   (c8: 235 bits, probable prime, no prime factor below 8000001)
+    Phi_16(p) = 2 * 17 * 449 * c16   (c16: 475 bits, composite, no prime factor below 16000001)
+    Phi_32(p) = 2 * 577 * 5857 * 24740257 * c32   (c32: 929 bits, composite, no prime factor below 32000001)
+    Phi_64(p) = 2 * 193 * 1409 * 1601 * 102913 * c64   (c64: 1906 bits, composite, no prime factor below 64000001)
+  2^66 divides q, but only 2^63 divides the period
+  x^(q/c) != 1 for every cofactor c: each shares a prime factor with the period
+  RESULT: q / period = 8, or 8 times a product of primes above 8000001
+          period > 236281...739584 (90 digits) * 8000001^4, i.e. log10(period) > 117.0 (proved)
+  (4 s)
+
+[1] Table 1, q / period = 2: N = 88, s = 1, m = 1
+  characteristic polynomial: irreducible modulo p
+  q = (p^N - 1)/(p - 1), log10 q = 1597.57; q = product of Phi_d(p):
+    Phi_2(p) = 2^61
+    Phi_4(p) = 2 * 2113 * 3389 * 91961 * 403696...809213 (25 digits)
+    Phi_8(p) = 2 * 337 * c8   (c8: 235 bits, probable prime, no prime factor below 8000001)
+    Phi_11(p) = 11 * 617 * c11   (c11: 598 bits, composite, no prime factor below 11000001)
+    Phi_22(p) = 23 * 67 * c22   (c22: 600 bits, composite, no prime factor below 22000001)
+    Phi_44(p) = 514669 * c44   (c44: 1202 bits, composite, no prime factor below 44000001)
+    Phi_88(p) = 89 * 48313 * 186649 * c88   (c88: 2401 bits, composite, no prime factor below 88000001)
+  2^63 divides q, but only 2^62 divides the period
+  x^(q/c) != 1 for every cofactor c: each shares a prime factor with the period
+  RESULT: q / period = 2, or 2 times a product of primes above 8000001
+          period > 178487...022272 (83 digits) * 8000001^5, i.e. log10(period) > 116.8 (proved)
+  (7 s)
+
+[1] Table 1, q / period = 1: N = 256, s = -1, m = 1
+  characteristic polynomial: irreducible modulo p
+  q = (p^N - 1)/(p - 1), log10 q = 4682.52; q = product of Phi_d(p):
+    Phi_2(p) = 2^61
+    Phi_4(p) = 2 * 2113 * 3389 * 91961 * 403696...809213 (25 digits)
+    Phi_8(p) = 2 * 337 * c8   (c8: 235 bits, probable prime, no prime factor below 8000001)
+    Phi_16(p) = 2 * 17 * 449 * c16   (c16: 475 bits, composite, no prime factor below 16000001)
+    Phi_32(p) = 2 * 577 * 5857 * 24740257 * c32   (c32: 929 bits, composite, no prime factor below 32000001)
+    Phi_64(p) = 2 * 193 * 1409 * 1601 * 102913 * c64   (c64: 1906 bits, composite, no prime factor below 64000001)
+    Phi_128(p) = 2 * 7937 * c128   (c128: 3891 bits, composite, no prime factor below 128000001)
+    Phi_256(p) = 2 * 257 * 3329 * c256   (c256: 7788 bits, composite, no prime factor below 256000001)
+  every prime factor found divides the period to its full power in q
+  x^(q/c) != 1 for every cofactor c: each shares a prime factor with the period
+  RESULT: q / period = 1, or a product of primes above 8000001
+          period > 513431...848768 (101 digits) * 8000001^6, i.e. log10(period) > 142.1 (proved)
+  (77 s)
+
+The parameter sets of this implementation
+
+N8: N = 8, s = 0, m = 9007199254740993
+  characteristic polynomial: irreducible modulo p
+  q = (p^N - 1)/(p - 1), log10 q = 128.54; q = product of Phi_d(p):
+    Phi_2(p) = 2^61
+    Phi_4(p) = 2 * 2113 * 3389 * 91961 * 403696...809213 (25 digits)
+    Phi_8(p) = 2 * 337 * c8   (c8: 235 bits, probable prime, no prime factor below 8000001)
+  2^63 divides q, but only 2^61 divides the period
+  x^(q/c) != 1 for every cofactor c: each shares a prime factor with the period
+  RESULT: q / period = 4, or 4 times a product of primes above 8000001
+          (= 4 exactly if the probable prime c8 is prime)
+          period > 206580...106624 (58 digits) * 8000001^1, i.e. log10(period) > 64.2 (proved)
+  (0 s)
+
+N17: N = 17, s = 0, m = 68719476737
+  characteristic polynomial: irreducible modulo p
+  q = (p^N - 1)/(p - 1), log10 q = 293.81; q = product of Phi_d(p):
+    Phi_17(p) = c17   (c17: 976 bits, composite, no prime factor below 17000001)
+  every prime factor found divides the period to its full power in q
+  x^(q/c) != 1 for every cofactor c: each shares a prime factor with the period
+  RESULT: q / period = 1, or a product of primes above 17000001
+          period > 17000001^1, i.e. log10(period) > 7.2 (proved)
+  (0 s)
+
+N40: N = 40, s = 0, m = 4398046511105
+  characteristic polynomial: irreducible modulo p
+  q = (p^N - 1)/(p - 1), log10 q = 716.15; q = product of Phi_d(p):
+    Phi_2(p) = 2^61
+    Phi_4(p) = 2 * 2113 * 3389 * 91961 * 403696...809213 (25 digits)
+    Phi_5(p) = 5 * 131 * 431 * 1871 * c5   (c5: 216 bits, composite, no prime factor below 5000001)
+    Phi_8(p) = 2 * 337 * c8   (c8: 235 bits, probable prime, no prime factor below 8000001)
+    Phi_10(p) = 81101 * 90911 * c10   (c10: 212 bits, composite, no prime factor below 10000001)
+    Phi_20(p) = 11599261 * c20   (c20: 465 bits, composite, no prime factor below 20000001)
+    Phi_40(p) = 60521 * c40   (c40: 961 bits, composite, no prime factor below 40000001)
+  every prime factor found divides the period to its full power in q
+  x^(q/c) != 1 for every cofactor c: each shares a prime factor with the period
+  RESULT: q / period = 1, or a product of primes above 5000001
+          period > 225902...782080 (89 digits) * 5000001^5, i.e. log10(period) > 121.8 (proved)
+  (1 s)
+
+N60: N = 60, s = 0, m = 4503599627370497
+  characteristic polynomial: irreducible modulo p
+  q = (p^N - 1)/(p - 1), log10 q = 1083.41; q = product of Phi_d(p):
+    Phi_2(p) = 2^61
+    Phi_3(p) = 3 * 177230...561451 (37 digits)
+    Phi_4(p) = 2 * 2113 * 3389 * 91961 * 403696...809213 (25 digits)
+    Phi_5(p) = 5 * 131 * 431 * 1871 * c5   (c5: 216 bits, composite, no prime factor below 5000001)
+    Phi_6(p) = 937 * c6   (c6: 113 bits, composite, no prime factor below 6000001)
+    Phi_10(p) = 81101 * 90911 * c10   (c10: 212 bits, composite, no prime factor below 10000001)
+    Phi_12(p) = 1597 * c12   (c12: 234 bits, composite, no prime factor below 12000001)
+    Phi_15(p) = 661 * 2731 * 5851 * 9781 * c15   (c15: 442 bits, composite, no prime factor below 15000001)
+    Phi_20(p) = 11599261 * c20   (c20: 465 bits, composite, no prime factor below 20000001)
+    Phi_30(p) = 1201 * c30   (c30: 478 bits, composite, no prime factor below 30000001)
+    Phi_60(p) = 181 * 541 * 601 * 2166721 * c60   (c60: 930 bits, composite, no prime factor below 60000001)
+  every prime factor found divides the period to its full power in q
+  x^(q/c) != 1 for every cofactor c: each shares a prime factor with the period
+  RESULT: q / period = 1, or a product of primes above 5000001
+          period > 697093...370240 (155 digits) * 5000001^8, i.e. log10(period) > 208.4 (proved)
+  (5 s)
+
+N96: N = 96, s = 0, m = 36028797018963969
+  characteristic polynomial: irreducible modulo p
+  q = (p^N - 1)/(p - 1), log10 q = 1744.47; q = product of Phi_d(p):
+    Phi_2(p) = 2^61
+    Phi_3(p) = 3 * 177230...561451 (37 digits)
+    Phi_4(p) = 2 * 2113 * 3389 * 91961 * 403696...809213 (25 digits)
+    Phi_6(p) = 937 * c6   (c6: 113 bits, composite, no prime factor below 6000001)
+    Phi_8(p) = 2 * 337 * c8   (c8: 235 bits, probable prime, no prime factor below 8000001)
+    Phi_12(p) = 1597 * c12   (c12: 234 bits, composite, no prime factor below 12000001)
+    Phi_16(p) = 2 * 17 * 449 * c16   (c16: 475 bits, composite, no prime factor below 16000001)
+    Phi_24(p) = 97 * 2473 * c24   (c24: 471 bits, composite, no prime factor below 24000001)
+    Phi_32(p) = 2 * 577 * 5857 * 24740257 * c32   (c32: 929 bits, composite, no prime factor below 32000001)
+    Phi_48(p) = c48   (c48: 976 bits, composite, no prime factor below 48000001)
+    Phi_96(p) = c96   (c96: 1952 bits, composite, no prime factor below 96000001)
+  3^1 divides q, but only 3^0 divides the period
+  x^(q/c) != 1 for every cofactor c: each shares a prime factor with the period
+  RESULT: q / period = 3, or 3 times a product of primes above 6000001
+          period > 134195...264704 (125 digits) * 6000001^8, i.e. log10(period) > 178.4 (proved)
+  (9 s)
+
+N120: N = 120, s = 1, m = 2251799813685249
+  characteristic polynomial: irreducible modulo p
+  q = (p^N - 1)/(p - 1), log10 q = 2185.18; q = product of Phi_d(p):
+    Phi_2(p) = 2^61
+    Phi_3(p) = 3 * 177230...561451 (37 digits)
+    Phi_4(p) = 2 * 2113 * 3389 * 91961 * 403696...809213 (25 digits)
+    Phi_5(p) = 5 * 131 * 431 * 1871 * c5   (c5: 216 bits, composite, no prime factor below 5000001)
+    Phi_6(p) = 937 * c6   (c6: 113 bits, composite, no prime factor below 6000001)
+    Phi_8(p) = 2 * 337 * c8   (c8: 235 bits, probable prime, no prime factor below 8000001)
+    Phi_10(p) = 81101 * 90911 * c10   (c10: 212 bits, composite, no prime factor below 10000001)
+    Phi_12(p) = 1597 * c12   (c12: 234 bits, composite, no prime factor below 12000001)
+    Phi_15(p) = 661 * 2731 * 5851 * 9781 * c15   (c15: 442 bits, composite, no prime factor below 15000001)
+    Phi_20(p) = 11599261 * c20   (c20: 465 bits, composite, no prime factor below 20000001)
+    Phi_24(p) = 97 * 2473 * c24   (c24: 471 bits, composite, no prime factor below 24000001)
+    Phi_30(p) = 1201 * c30   (c30: 478 bits, composite, no prime factor below 30000001)
+    Phi_40(p) = 60521 * c40   (c40: 961 bits, composite, no prime factor below 40000001)
+    Phi_60(p) = 181 * 541 * 601 * 2166721 * c60   (c60: 930 bits, composite, no prime factor below 60000001)
+    Phi_120(p) = 241 * c120   (c120: 1945 bits, composite, no prime factor below 120000001)
+  2^63 divides q, but only 2^57 divides the period
+  x^(q/c) != 1 for every cofactor c: each shares a prime factor with the period
+  RESULT: q / period = 64, or 64 times a product of primes above 5000001
+          period > 256856...869440 (169 digits) * 5000001^12, i.e. log10(period) > 248.8 (proved)
+  (20 s)
+
+N240: N = 240, s = 487013230256099140, m = 2251799813685249
+  characteristic polynomial: irreducible modulo p
+  q = (p^N - 1)/(p - 1), log10 q = 4388.72; q = product of Phi_d(p):
+    Phi_2(p) = 2^61
+    Phi_3(p) = 3 * 177230...561451 (37 digits)
+    Phi_4(p) = 2 * 2113 * 3389 * 91961 * 403696...809213 (25 digits)
+    Phi_5(p) = 5 * 131 * 431 * 1871 * c5   (c5: 216 bits, composite, no prime factor below 5000001)
+    Phi_6(p) = 937 * c6   (c6: 113 bits, composite, no prime factor below 6000001)
+    Phi_8(p) = 2 * 337 * c8   (c8: 235 bits, probable prime, no prime factor below 8000001)
+    Phi_10(p) = 81101 * 90911 * c10   (c10: 212 bits, composite, no prime factor below 10000001)
+    Phi_12(p) = 1597 * c12   (c12: 234 bits, composite, no prime factor below 12000001)
+    Phi_15(p) = 661 * 2731 * 5851 * 9781 * c15   (c15: 442 bits, composite, no prime factor below 15000001)
+    Phi_16(p) = 2 * 17 * 449 * c16   (c16: 475 bits, composite, no prime factor below 16000001)
+    Phi_20(p) = 11599261 * c20   (c20: 465 bits, composite, no prime factor below 20000001)
+    Phi_24(p) = 97 * 2473 * c24   (c24: 471 bits, composite, no prime factor below 24000001)
+    Phi_30(p) = 1201 * c30   (c30: 478 bits, composite, no prime factor below 30000001)
+    Phi_40(p) = 60521 * c40   (c40: 961 bits, composite, no prime factor below 40000001)
+    Phi_48(p) = c48   (c48: 976 bits, composite, no prime factor below 48000001)
+    Phi_60(p) = 181 * 541 * 601 * 2166721 * c60   (c60: 930 bits, composite, no prime factor below 60000001)
+    Phi_80(p) = 8150321 * c80   (c80: 1930 bits, composite, no prime factor below 80000001)
+    Phi_120(p) = 241 * c120   (c120: 1945 bits, composite, no prime factor below 120000001)
+    Phi_240(p) = 23761 * c240   (c240: 3890 bits, composite, no prime factor below 240000001)
+  2^64 divides q, but only 2^63 divides the period
+  x^(q/c) != 1 for every cofactor c: each shares a prime factor with the period
+  RESULT: q / period = 2, or 2 times a product of primes above 5000001
+          period > 242999...951680 (186 digits) * 5000001^16, i.e. log10(period) > 292.6 (proved)
+  (113 s)
+
+N256: N = 256, s = -1, m = 1
+  characteristic polynomial: irreducible modulo p
+  q = (p^N - 1)/(p - 1), log10 q = 4682.52; q = product of Phi_d(p):
+    Phi_2(p) = 2^61
+    Phi_4(p) = 2 * 2113 * 3389 * 91961 * 403696...809213 (25 digits)
+    Phi_8(p) = 2 * 337 * c8   (c8: 235 bits, probable prime, no prime factor below 8000001)
+    Phi_16(p) = 2 * 17 * 449 * c16   (c16: 475 bits, composite, no prime factor below 16000001)
+    Phi_32(p) = 2 * 577 * 5857 * 24740257 * c32   (c32: 929 bits, composite, no prime factor below 32000001)
+    Phi_64(p) = 2 * 193 * 1409 * 1601 * 102913 * c64   (c64: 1906 bits, composite, no prime factor below 64000001)
+    Phi_128(p) = 2 * 7937 * c128   (c128: 3891 bits, composite, no prime factor below 128000001)
+    Phi_256(p) = 2 * 257 * 3329 * c256   (c256: 7788 bits, composite, no prime factor below 256000001)
+  every prime factor found divides the period to its full power in q
+  x^(q/c) != 1 for every cofactor c: each shares a prime factor with the period
+  RESULT: q / period = 1, or a product of primes above 8000001
+          period > 513431...848768 (101 digits) * 8000001^6, i.e. log10(period) > 142.1 (proved)
+  (67 s)
+
+N256-large-s: N = 256, s = 487013230256099064, m = 1
+  characteristic polynomial: irreducible modulo p
+  q = (p^N - 1)/(p - 1), log10 q = 4682.52; q = product of Phi_d(p):
+    Phi_2(p) = 2^61
+    Phi_4(p) = 2 * 2113 * 3389 * 91961 * 403696...809213 (25 digits)
+    Phi_8(p) = 2 * 337 * c8   (c8: 235 bits, probable prime, no prime factor below 8000001)
+    Phi_16(p) = 2 * 17 * 449 * c16   (c16: 475 bits, composite, no prime factor below 16000001)
+    Phi_32(p) = 2 * 577 * 5857 * 24740257 * c32   (c32: 929 bits, composite, no prime factor below 32000001)
+    Phi_64(p) = 2 * 193 * 1409 * 1601 * 102913 * c64   (c64: 1906 bits, composite, no prime factor below 64000001)
+    Phi_128(p) = 2 * 7937 * c128   (c128: 3891 bits, composite, no prime factor below 128000001)
+    Phi_256(p) = 2 * 257 * 3329 * c256   (c256: 7788 bits, composite, no prime factor below 256000001)
+  every prime factor found divides the period to its full power in q
+  x^(q/c) != 1 for every cofactor c: each shares a prime factor with the period
+  RESULT: q / period = 1, or a product of primes above 8000001
+          period > 513431...848768 (101 digits) * 8000001^6, i.e. log10(period) > 142.1 (proved)
+  (74 s)
+

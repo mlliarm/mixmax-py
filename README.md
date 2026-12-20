@@ -77,8 +77,8 @@ entropy $h$ and the period $q = (p^N - 1)/(p - 1)$ are the values given in the p
 | `N256-large-s` | 256 | 487013230256099064 | 1 | 193.6 | 4682 | [1] Table 1 |
 
 [1] describes $N = 240$ as the best of the three-parameter family. `N256` is the original MIXMAX,
-and the parameters used by the floating-point generator of release 1.0.0. The period conditions
-of [7] have not yet been checked independently in this project.
+and the parameters used by the floating-point generator of release 1.0.0. The papers call $q$ the
+period; [Period](#period) checks how much of it each set reaches.
 
 ### Choices of this implementation
 The papers define the matrix, the modulus and the recursion, but not how to seed the state or which
@@ -99,7 +99,7 @@ numbers to output. These choices are ours:
   $\lfloor a_i / 2^{29} \rfloor$.
 
 ### How it is checked
-The tests in `tests/` (470 tests, run with `pytest`) check the implementation against the
+The tests in `tests/` (558 tests, run with `pytest`) check the implementation against the
 definitions in the papers, with exact integer arithmetic:
 
 * the $O(N)$ update equals the dense product $A\thinspace a \bmod p$ for every parameter set of the papers
@@ -109,7 +109,55 @@ definitions in the papers, with exact integer arithmetic:
   $\det(xI - A(N,s))$, for $N$ from 4 to 15;
 * the Cython and the pure Python versions give identical sequences;
 * the output has no relation $x_t = x_{t-1} + x_{t-L}$ for lags $L$ near $N$;
-* the matrix agrees with the floating-point construction in `src/python_code/`.
+* the matrix agrees with the floating-point construction in `src/python_code/`;
+* the period checks below: for small primes $p$, the irreducibility test agrees with a search
+  for divisors and the computed period equals the period found by iterating the recursion; the
+  characteristic polynomial agrees with [7] eqs. 13–14 up to $N = 256$ and with
+  $\det(xI - A)$ for $m \neq 1$; and the results agree with [7] Table 1.
+
+### Period
+`src/integer_code/period.py` checks the conditions of [7] section 3. Since $\det A = 1$, the
+longest possible period is $q = (p^N - 1)/(p - 1)$, and the period equals $q$ if and only if the
+characteristic polynomial $P(x) = \det(xI - A)$ is irreducible modulo $p$ and $A^{q/r} \neq I$ for
+every prime $r$ dividing $q$. If $P$ is irreducible, every nonzero seed has the same period: the
+order of $x$ modulo $P(x)$. The steps, all exact:
+
+1. $P(x)$ by the Berlekamp–Massey algorithm on a sequence $w \cdot A^t a$;
+2. Rabin's irreducibility test, with $x^{p^i} \bmod P(x)$ computed by the Frobenius map;
+3. prime factors of $`q = \prod_{d \mid N,\thinspace d \neq 1} \Phi_d(p)`$, with $\Phi_d$ the
+   cyclotomic polynomials, by trial division with the primes $kd + 1$ up to $10^6 d$ (the only
+   possible ones); a remaining cofactor is proved prime by Pocklington's theorem when possible;
+4. the exact power of each prime found that divides the period, and $x^{q/c} \neq 1$ for each
+   unfactored cofactor $c$.
+
+All nine characteristic polynomials are irreducible. The results:
+
+| Name | $\log_{10} q$ | $q$ / period | Where the period falls short of $q$ |
+|---|---|---|---|
+| `N8` | 128.54 | 4 | $2^{63}$ divides $q$, $2^{61}$ the period |
+| `N17` | 293.81 | 1 | |
+| `N40` | 716.15 | 1 | |
+| `N60` | 1083.41 | 1 | |
+| `N96` | 1744.47 | 3 | 3 divides $q$, not the period |
+| `N120` | 2185.18 | 64 | $2^{63}$ divides $q$, $2^{57}$ the period |
+| `N240` | 4388.72 | 2 | $2^{64}$ divides $q$, $2^{63}$ the period |
+| `N256` | 4682.52 | 1 | |
+| `N256-large-s` | 4682.52 | 1 | |
+
+$q$ is not fully factored for any set, so each value in the third column is proved only up to
+primes not found: $q$ / period is the number given, or that number times a product of primes
+above the trial bound (at least $5 \cdot 10^6$). By the argument of [7] after eq. 7, the chance of
+this is of order one over the bound. Two cases are at the limits of the method:
+
+* for `N8`, $q$ is factored except for one prime factor of 235 bits that passes the Baillie–PSW
+  test but could not be proved prime: if it is prime, $q$ / period is exactly 4;
+* for `N17`, $q = \Phi_{17}(p)$ has no prime factor below $1.7 \cdot 10^7$, and nothing more is
+  known about the period than that it divides $q$ and is above $1.7 \cdot 10^7$.
+
+So the period of `N8`, `N96`, `N120` and `N240` is at most $q/4$, $q/3$, $q/64$ and $q/2$, where
+[1] gives $q$. These reductions remove at most two of the digits of $q$. The same code gives the
+values of $q$ / period in [7] Table 1 for all its rows with $N \le 256$ (4, 32, 4, 4, 8, 2 and 1 for
+$N = 10$, 16, 40, 44, 64, 88 and 256). The full output is in `results/period/period_report.txt`.
 
 ### Statistical tests
 All results use seed 1 (unless stated otherwise) and the 32 most significant bits of each output, fed to the test suites
@@ -180,6 +228,13 @@ python3 -m integer_code.stream N240 1 | ../results/scripts/testu01_stdin smallcr
 `results/scripts/run_integer_mixmax_tests.sh` runs Crush, BigCrush and Dieharder. `testu01_stdin`
 also runs two single tests of Crush with the parameters Crush uses (`maxoft10` and
 `weightdistrib8`), to recheck a suspect p-value with other seeds.
+
+The period checks, from `src/` (about 7 minutes on one core; `--paper` adds the rows of [7]
+Table 1):
+
+```bash
+python3 -m integer_code.period --paper > ../results/period/period_report.txt
+```
 
 Run the tests from the repository root:
 
@@ -253,6 +308,7 @@ dieharder -g 201 -f Dieharder_64bit_N256_s-1_m1.bin -a
 * matplotlib>=3.3.4 (for the plots)
 * cython>=0.29.26 and setuptools (only to build the Cython modules)
 * pytest>=6.2.5 (only to run the tests)
+* sympy>=1.11 (optional, for the period checks: primality tests and proofs)
 * TestU01 and Dieharder (only for the statistical tests)
 
 ## How to cite
