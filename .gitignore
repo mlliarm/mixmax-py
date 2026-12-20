@@ -16,3 +16,6 @@ __pycache__/
 runinfo_*.txt
 real_parts_*.txt
 imag_parts_*.txt
+
+# TestU01 runner binary
+results/scripts/testu01_stdin
