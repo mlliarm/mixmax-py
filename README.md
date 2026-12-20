@@ -130,11 +130,13 @@ through stdin. The full reports are in `results/TestU01/` and `results/Dieharder
 As a check of the test setup, a plain counter $0, 1, 2, \dots$ fails all 15 SmallCrush statistics.
 
 **Why component 0 is not output.** The first version output all $N$ components. All nine parameter
-sets passed SmallCrush, but in Crush $N = 8$ failed 16 statistics (among them the Gap test, with
-$\chi^2 = 18283$ for 106 degrees of freedom) and $N = 17$ failed 3, while the larger $N$ passed. The
-cause is the relation $x_t = x_{t-1} + x_{t-N}$ described above, which the Gap test detects when the
-lag $N$ is small. Without component 0, the same Gap test on $N = 8$ gives $\chi^2 = 125$
-($p = 0.10$). The results of the first version are kept in `results/TestU01/all-components/`.
+sets passed SmallCrush. In Crush, which was run on the first six sets, $N = 8$ failed 15 of the 144
+statistics (among them the Gap test, with $\chi^2 = 18267$ for 106 degrees of freedom) and $N = 17$
+failed 3, while $N = 40$, 60, 96 and 120 passed all of them. The cause is the relation
+$x_t = x_{t-1} + x_{t-N}$ described above, which the Gap test detects when the lag $N$ is small.
+Run on its own, the same Gap test on $N = 8$ gives $\chi^2 = 18283$ with component 0 in the output
+and $\chi^2 = 125$ ($p = 0.10$) without it. The results of the first version are kept in
+`results/TestU01/all-components/`.
 
 ### Usage
 Build the Cython module (optional; needs a C compiler with 128-bit integers, such as gcc or clang):
@@ -263,8 +265,10 @@ fixes to the Cython build, the fixed seed, and this README, CITATION.cff and the
 Dieharder results) was prepared with the help of Claude (Anthropic) and reviewed by the author.
 
 The integer generator of version 2.0 (`src/integer_code/`), its tests (`tests/`), the TestU01
-runner and this README were written with the help of Claude (Anthropic), from the papers [1, 7]
-only, and reviewed by the author.
+runner and this README were written with the help of Claude (Anthropic), from the papers [1, 7],
+and reviewed by the author. The first version of the generator output all $N$ components of the
+state vector; it was changed to leave out component 0 after TestU01 Crush found the failures
+described in [Statistical tests](#statistical-tests).
 
 ## Thanks
 To my friend rembesques.

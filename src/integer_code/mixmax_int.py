@@ -55,9 +55,10 @@ The following are choices of this implementation, not prescribed by the papers:
     component 0 is not output. Rows 0 and 1 of A differ only in column 1, so
     a'_1 = a'_0 + a_1: if a'_0 were output too, the output sequence would satisfy the
     three-term relation x_t = x_{t-1} + x_{t-N}, the structure of a lagged Fibonacci
-    generator with lags 1 and N. With all N components output, N = 8 failed 16 statistics
-    of TestU01 Crush (Gap: chi-square 18283 for 106 degrees of freedom); without
-    component 0 the same Gap test gives chi-square 125 (p = 0.10).
+    generator with lags 1 and N. With all N components output, N = 8 failed 15 of the 144
+    statistics of TestU01 Crush (Gap: chi-square 18267 for 106 degrees of freedom). Run on
+    its own, the same Gap test gives chi-square 18283 with component 0 in the output and
+    125 (p = 0.10) without it.
   * next_float() returns the 53 most significant of the 61 bits of a_i as a double in
     [0, 1): (a_i >> 8) * 2^-53, which is exact; next_uint32() returns the 32 most
     significant bits, a_i >> 29. (Dividing by p in floating point instead could round
