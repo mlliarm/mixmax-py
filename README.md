@@ -10,8 +10,9 @@ the MIXMAX C-system matrices $A(N,s,m)$.
 
 ## Contents
 * **The MIXMAX generator** (`src/integer_code/`, new in 2.0): exact arithmetic modulo the prime
-  $p = 2^{61}-1$, an $O(N)$ update, all parameter sets of the papers, a pure Python version and a
-  Cython version that gives the same numbers about 50 times faster.
+  $p = 2^{61}-1$, an $O(N)$ update, skipping ahead by any number of steps, all parameter sets of
+  the papers with checks of their periods, a pure Python version and a Cython version that gives
+  the same numbers about 50 times faster.
 * **The matrices $A(N,s)$ and $A(N,s,m)$ and their spectra** (`src/python_code/`,
   `src/cython_code/`): eigenvalues, Kolmogorov (Anosov) entropy, condition numbers and
   determinants, with plots of the eigenvalues (`images/`).
@@ -99,7 +100,7 @@ numbers to output. These choices are ours:
   $\lfloor a_i / 2^{29} \rfloor$.
 
 ### How it is checked
-The tests in `tests/` (558 tests, run with `pytest`) check the implementation against the
+The tests in `tests/` (584 tests, run with `pytest`) check the implementation against the
 definitions in the papers, with exact integer arithmetic:
 
 * the $O(N)$ update equals the dense product $A\thinspace a \bmod p$ for every parameter set of the papers
@@ -113,7 +114,9 @@ definitions in the papers, with exact integer arithmetic:
 * the period checks below: for small primes $p$, the irreducibility test agrees with a search
   for divisors and the computed period equals the period found by iterating the recursion; the
   characteristic polynomial agrees with [7] eqs. 13–14 up to $N = 256$ and with
-  $\det(xI - A)$ for $m \neq 1$; and the results agree with [7] Table 1.
+  $\det(xI - A)$ for $m \neq 1$; and the results agree with [7] Table 1;
+* skipping $S$ steps equals $S$ iterations, the dense matrix power $A^S \bmod p$, and the sum of
+  two smaller skips; skipping by the periods found below returns to the same state.
 
 ### Period
 `src/integer_code/period.py` checks the conditions of [7] section 3. Since $\det A = 1$, the
@@ -158,6 +161,29 @@ So the period of `N8`, `N96`, `N120` and `N240` is at most $q/4$, $q/3$, $q/64$ 
 [1] gives $q$. These reductions remove at most two of the digits of $q$. The same code gives the
 values of $q$ / period in [7] Table 1 for all its rows with $N \le 256$ (4, 32, 4, 4, 8, 2 and 1 for
 $N = 10$, 16, 40, 44, 64, 88 and 256). The full output is in `results/period/period_report.txt`.
+
+### Skipping ahead
+`rng.skip(S)` advances the state by $S$ steps, with the same effect as $S$ calls to
+`rng.iterate()`, without computing the steps in between ([7] eqs. 5, 6 and 15). By the
+Cayley–Hamilton theorem $A^S = E(A)$, with $E(x) = x^S \bmod P(x)$ of degree below $N$, so
+
+$$a(t+S) = A^S a(t) = \sum_{i=0}^{N-1} e_i\thinspace a(t+i).$$
+
+Computing $E$ costs $O(N^2 \log S)$ operations and applying it $O(N^2)$; $A^S$ is never formed.
+Each step gives $N-1$ outputs, so from a new generator `skip(S)` skips the first $S(N-1)$ numbers.
+Time for one skip (`src/integer_code/skip.py`, pure Python polynomial arithmetic, one core):
+
+| | $S = 2^{64}$ | $S = 2^{256}$ | $S = 2^{1024}$ |
+|---|---|---|---|
+| `N8` | 2 ms | 5 ms | 21 ms |
+| `N17` | 3 ms | 11 ms | 47 ms |
+| `N240` | 0.14 s | 0.48 s | 1.8 s |
+| `N256` | 0.16 s | 0.64 s | 2.8 s |
+
+This gives non-overlapping streams for parallel runs: stream $k$ starts with `skip(k * 2**200)`.
+Streams of up to $2^{200}$ steps each do not overlap as long as the number of streams times
+$2^{200}$ stays below the period; for `N240` the period is proved to exceed $10^{292}$ (see
+[Period](#period)), which allows more than $2^{700}$ streams.
 
 ### Statistical tests
 All results use seed 1 (unless stated otherwise) and the 32 most significant bits of each output, fed to the test suites
@@ -211,6 +237,7 @@ rng = MixMaxFast.from_name("N240", seed=12345)
 x = rng.next_float()          # a double in [0, 1)
 k = rng.next_int()            # an integer in [0, 2^61 - 2]
 xs = rng.floats(1_000_000)    # numpy arrays (the pure Python version returns lists)
+rng.skip(2**200)              # jump ahead 2^200 steps (see Skipping ahead)
 ```
 
 Speed on one core of a desktop computer: about 100 million numbers per second with the Cython

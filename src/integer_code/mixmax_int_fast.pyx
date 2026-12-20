@@ -132,6 +132,20 @@ cdef class MixMaxFast:
     def iterate(self):
         self._iterate()
 
+    def skip(self, S):
+        """Advance the state by S steps, with the same effect as S calls to iterate()
+        (see MixMax.skip and skip.py)."""
+        if S < 0:
+            raise ValueError("the number of steps must not be negative")
+        if S == 0:
+            return
+        from .skip import skip_state
+        new = skip_state(self.state, self.s, self.m, S)
+        cdef int i
+        for i in range(self.N):
+            self.a[i] = new[i]
+        self.index = 1                      # as after iterate()
+
     cdef inline uint64_t _next(self) noexcept nogil:
         if self.index == self.N:
             self._iterate()

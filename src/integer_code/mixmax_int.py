@@ -229,6 +229,20 @@ class MixMax:
         self._state = multiply(self._state, self.s, self.m)
         self._index = 1                     # component 0 is not output
 
+    def skip(self, S: int) -> None:
+        """
+        Advance the state by S steps, with the same effect as S calls to iterate(), in
+        O(N^2 log S) operations ([1] eq. 15; see skip.py). Each step gives N - 1 outputs,
+        so from a fresh generator, skip(S) skips the first S (N - 1) outputs.
+        """
+        if S < 0:
+            raise ValueError("the number of steps must not be negative")
+        if S == 0:
+            return
+        from .skip import skip_state
+        self._state = skip_state(self._state, self.s, self.m, S)
+        self._index = 1                     # as after iterate()
+
     def next_int(self) -> int:
         """The next state component, an integer in [0, p - 1]."""
         if self._index == self.N:
