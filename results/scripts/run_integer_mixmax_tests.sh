@@ -22,7 +22,7 @@ run_testu01() {   # battery name
 }
 run_dieharder() { # name
     cd "$ROOT/src" && "$PYTHON" -m integer_code.stream "$1" "$SEED" 2>/dev/null \
-        | dieharder -g 200 -a > "$ROOT/results/Dieharder/integer/dieharder_$1_seed$SEED.txt" 2>&1
+        | dieharder -g 200 -a -Y 1 > "$ROOT/results/Dieharder/integer/dieharder_$1_seed$SEED.txt" 2>&1
 }
 export -f run_testu01 run_dieharder
 export ROOT PYTHON SEED

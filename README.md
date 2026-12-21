@@ -191,14 +191,14 @@ through stdin. The full reports are in `results/TestU01/` and `results/Dieharder
 
 | Name | SmallCrush | Crush | BigCrush | Dieharder |
 |---|---|---|---|---|
-| `N8` | passed | passed | passed | to run |
+| `N8` | passed | passed | passed | passed |
 | `N17` | passed | passed | passed | |
 | `N40` | passed | passed | passed | |
 | `N60` | passed | passed | passed | |
 | `N96` | passed | passed | passed | |
 | `N120` | passed | passed | passed | |
-| `N240` | passed | passed | passed | to run |
-| `N256` | passed | passed | passed | to run |
+| `N240` | passed | passed | passed | passed |
+| `N256` | passed | passed | passed | passed |
 | `N256-large-s` | passed | passed | passed | |
 
 As a check of the test setup, a plain counter $0, 1, 2, \dots$ fails all 15 SmallCrush statistics.
@@ -227,6 +227,12 @@ $p = 0.9992$; on $N = 240$, HammingWeight2 with $p = 1.5 \times 10^{-5}$; on $N 
 | Savir2 ($\chi^2$ sum) | `N120` | 0.9992 | 0.38, 0.13, 0.38, 0.60 |
 | RandomWalk1 C, $L = 50$ | `N8` | 0.9993 | 0.81, 0.95, 0.10, 0.23 |
 | HammingWeight2 | `N240` | $1.5 \times 10^{-5}$ | 0.15, 0.39, 0.85, 0.33 |
+
+Dieharder was run on $N = 8$, 240 and 256 with all its tests (`dieharder -a`, 114 results) and
+`-Y 1`, which reruns a test with more samples when its result is WEAK (outside about
+$[0.005, 0.995]$), until the result passes or fails. All 114 passed on all three sets; there were
+five WEAK results, all of which passed on rerun: on $N = 8$, sts_serial (ntup 12 and 13) and
+rgb_minimum_distance (ntup 4); on $N = 240$, sts_serial (ntup 2); on $N = 256$, sts_serial (ntup 5).
 
 **Why component 0 is not output.** The first version output all $N$ components. All nine parameter
 sets passed SmallCrush. In Crush, which was run on the first six sets, $N = 8$ failed 15 of the 144
@@ -263,7 +269,7 @@ version, and about 2 million with the pure Python version.
 Raw 32-bit output for the test suites, from `src/`:
 
 ```bash
-python3 -m integer_code.stream N240 1 | dieharder -g 200 -a
+python3 -m integer_code.stream N240 1 | dieharder -g 200 -a -Y 1
 python3 -m integer_code.stream N240 1 | ../results/scripts/testu01_stdin smallcrush "MIXMAX N240"
 ```
 
