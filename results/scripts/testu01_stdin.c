@@ -37,6 +37,8 @@
  *                    (BigCrush test 36)
  *   randomwalk50     swalk_RandomWalk1,     N = 1, n = 10^8, r = 25, s = 5, L0 = L1 = 50
  *                    (BigCrush test 75, statistic C)
+ *   savir2           smarsa_Savir2,         N = 10, n = 10^7, r = 10, m = 2^20, t = 30
+ *                    (BigCrush test 72)
  *   hammingweight2   sstring_HammingWeight2, N = 10, n = 10^9, r = 0, s = 3, L = 10^6
  *                    (BigCrush test 90)
  */
@@ -99,6 +101,8 @@ int main(int argc, char *argv[])
         sknuth_Gap(gen, NULL, 1, 100000000, 0, 0.0, 1.0 / 128.0);
     else if (strcmp(argv[1], "randomwalk50") == 0)
         swalk_RandomWalk1(gen, NULL, 1, 100000000, 25, 5, 50, 50);
+    else if (strcmp(argv[1], "savir2") == 0)
+        smarsa_Savir2(gen, NULL, 10, 10000000, 10, 1048576, 30);
     else if (strcmp(argv[1], "hammingweight2") == 0)
         sstring_HammingWeight2(gen, NULL, 10, 1000000000, 0, 3, 1000000);
     else {

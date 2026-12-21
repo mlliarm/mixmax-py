@@ -1,0 +1,35 @@
+***********************************************************
+HOST = galois, Linux
+
+MIXMAX N120 seed 3
+
+
+smarsa_Savir2 test:
+-----------------------------------------------
+   N = 10,  n = 10000000,  r = 10,    m = 1048576,    t = 30
+
+
+-----------------------------------------------
+
+Kolmogorov-Smirnov+ statistic = D+    :    0.10
+p-value of test                       :    0.75
+
+Kolmogorov-Smirnov- statistic = D-    :    0.26
+p-value of test                       :    0.22
+
+Anderson-Darling statistic = A2       :    0.97
+p-value of test                       :    0.37
+
+Test on the sum of all N observations
+Number of degrees of freedom          :  130
+Chi-square statistic                  :  148.26
+p-value of test                       :    0.13
+
+-----------------------------------------------
+CPU time used                    :  00:00:29.03
+
+Generator state:
+
+
+
+
