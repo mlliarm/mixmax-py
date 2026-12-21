@@ -1,0 +1,155 @@
+#=============================================================================#
+#            dieharder version 3.31.1 Copyright 2003 Robert G. Brown          #
+#=============================================================================#
+   rng_name    |rands/second|   Seed   |
+stdin_input_raw|  1.86e+07  | 514532368|
+#=============================================================================#
+        test_name   |ntup| tsamples |psamples|  p-value |Assessment
+#=============================================================================#
+   diehard_birthdays|   0|       100|     100|0.81953038|  PASSED  
+      diehard_operm5|   0|   1000000|     100|0.85349642|  PASSED  
+  diehard_rank_32x32|   0|     40000|     100|0.86971539|  PASSED  
+    diehard_rank_6x8|   0|    100000|     100|0.77760239|  PASSED  
+   diehard_bitstream|   0|   2097152|     100|0.99034163|  PASSED  
+        diehard_opso|   0|   2097152|     100|0.55241327|  PASSED  
+        diehard_oqso|   0|   2097152|     100|0.65021275|  PASSED  
+         diehard_dna|   0|   2097152|     100|0.39388840|  PASSED  
+diehard_count_1s_str|   0|    256000|     100|0.92030713|  PASSED  
+diehard_count_1s_byt|   0|    256000|     100|0.35643677|  PASSED  
+ diehard_parking_lot|   0|     12000|     100|0.95757392|  PASSED  
+    diehard_2dsphere|   2|      8000|     100|0.93099578|  PASSED  
+    diehard_3dsphere|   3|      4000|     100|0.70692757|  PASSED  
+     diehard_squeeze|   0|    100000|     100|0.63569742|  PASSED  
+        diehard_sums|   0|       100|     100|0.39427632|  PASSED  
+        diehard_runs|   0|    100000|     100|0.95134642|  PASSED  
+        diehard_runs|   0|    100000|     100|0.92844586|  PASSED  
+       diehard_craps|   0|    200000|     100|0.97791920|  PASSED  
+       diehard_craps|   0|    200000|     100|0.63188777|  PASSED  
+ marsaglia_tsang_gcd|   0|  10000000|     100|0.50263070|  PASSED  
+ marsaglia_tsang_gcd|   0|  10000000|     100|0.38238396|  PASSED  
+         sts_monobit|   1|    100000|     100|0.45703794|  PASSED  
+            sts_runs|   2|    100000|     100|0.19163936|  PASSED  
+          sts_serial|   1|    100000|     100|0.65254101|  PASSED  
+          sts_serial|   2|    100000|     100|0.99995773|   WEAK   
+          sts_serial|   3|    100000|     100|0.81715602|  PASSED  
+          sts_serial|   3|    100000|     100|0.98613086|  PASSED  
+          sts_serial|   4|    100000|     100|0.11471185|  PASSED  
+          sts_serial|   4|    100000|     100|0.21077571|  PASSED  
+          sts_serial|   5|    100000|     100|0.80802573|  PASSED  
+          sts_serial|   5|    100000|     100|0.95145068|  PASSED  
+          sts_serial|   6|    100000|     100|0.94633931|  PASSED  
+          sts_serial|   6|    100000|     100|0.83519960|  PASSED  
+          sts_serial|   7|    100000|     100|0.63766510|  PASSED  
+          sts_serial|   7|    100000|     100|0.25703698|  PASSED  
+          sts_serial|   8|    100000|     100|0.81340678|  PASSED  
+          sts_serial|   8|    100000|     100|0.25503449|  PASSED  
+          sts_serial|   9|    100000|     100|0.10948560|  PASSED  
+          sts_serial|   9|    100000|     100|0.03785715|  PASSED  
+          sts_serial|  10|    100000|     100|0.02570877|  PASSED  
+          sts_serial|  10|    100000|     100|0.31077858|  PASSED  
+          sts_serial|  11|    100000|     100|0.30536517|  PASSED  
+          sts_serial|  11|    100000|     100|0.91533795|  PASSED  
+          sts_serial|  12|    100000|     100|0.19262664|  PASSED  
+          sts_serial|  12|    100000|     100|0.75772097|  PASSED  
+          sts_serial|  13|    100000|     100|0.48811495|  PASSED  
+          sts_serial|  13|    100000|     100|0.79557555|  PASSED  
+          sts_serial|  14|    100000|     100|0.28874977|  PASSED  
+          sts_serial|  14|    100000|     100|0.97275905|  PASSED  
+          sts_serial|  15|    100000|     100|0.39766985|  PASSED  
+          sts_serial|  15|    100000|     100|0.99283463|  PASSED  
+          sts_serial|  16|    100000|     100|0.37422932|  PASSED  
+          sts_serial|  16|    100000|     100|0.76900560|  PASSED  
+          sts_serial|   1|    100000|     200|0.69163850|  PASSED  
+          sts_serial|   2|    100000|     200|0.72662338|  PASSED  
+          sts_serial|   3|    100000|     200|0.98880420|  PASSED  
+          sts_serial|   3|    100000|     200|0.94492542|  PASSED  
+          sts_serial|   4|    100000|     200|0.42903435|  PASSED  
+          sts_serial|   4|    100000|     200|0.29041586|  PASSED  
+          sts_serial|   5|    100000|     200|0.95452603|  PASSED  
+          sts_serial|   5|    100000|     200|0.90901837|  PASSED  
+          sts_serial|   6|    100000|     200|0.48332307|  PASSED  
+          sts_serial|   6|    100000|     200|0.74994282|  PASSED  
+          sts_serial|   7|    100000|     200|0.15187149|  PASSED  
+          sts_serial|   7|    100000|     200|0.37155300|  PASSED  
+          sts_serial|   8|    100000|     200|0.50339576|  PASSED  
+          sts_serial|   8|    100000|     200|0.97518690|  PASSED  
+          sts_serial|   9|    100000|     200|0.14100075|  PASSED  
+          sts_serial|   9|    100000|     200|0.45543340|  PASSED  
+          sts_serial|  10|    100000|     200|0.01426481|  PASSED  
+          sts_serial|  10|    100000|     200|0.41656218|  PASSED  
+          sts_serial|  11|    100000|     200|0.98214381|  PASSED  
+          sts_serial|  11|    100000|     200|0.37818531|  PASSED  
+          sts_serial|  12|    100000|     200|0.83688475|  PASSED  
+          sts_serial|  12|    100000|     200|0.73173568|  PASSED  
+          sts_serial|  13|    100000|     200|0.82329827|  PASSED  
+          sts_serial|  13|    100000|     200|0.62329163|  PASSED  
+          sts_serial|  14|    100000|     200|0.39216885|  PASSED  
+          sts_serial|  14|    100000|     200|0.80248907|  PASSED  
+          sts_serial|  15|    100000|     200|0.73957435|  PASSED  
+          sts_serial|  15|    100000|     200|0.42859439|  PASSED  
+          sts_serial|  16|    100000|     200|0.24429099|  PASSED  
+          sts_serial|  16|    100000|     200|0.73286464|  PASSED  
+         rgb_bitdist|   1|    100000|     100|0.08018248|  PASSED  
+         rgb_bitdist|   2|    100000|     100|0.18277365|  PASSED  
+         rgb_bitdist|   3|    100000|     100|0.27103054|  PASSED  
+         rgb_bitdist|   4|    100000|     100|0.63459711|  PASSED  
+         rgb_bitdist|   5|    100000|     100|0.93130907|  PASSED  
+         rgb_bitdist|   6|    100000|     100|0.61979614|  PASSED  
+         rgb_bitdist|   7|    100000|     100|0.32372733|  PASSED  
+         rgb_bitdist|   8|    100000|     100|0.32476852|  PASSED  
+         rgb_bitdist|   9|    100000|     100|0.39248994|  PASSED  
+         rgb_bitdist|  10|    100000|     100|0.09634304|  PASSED  
+         rgb_bitdist|  11|    100000|     100|0.38925161|  PASSED  
+         rgb_bitdist|  12|    100000|     100|0.47500195|  PASSED  
+rgb_minimum_distance|   2|     10000|    1000|0.48001262|  PASSED  
+rgb_minimum_distance|   3|     10000|    1000|0.41710912|  PASSED  
+rgb_minimum_distance|   4|     10000|    1000|0.56466976|  PASSED  
+rgb_minimum_distance|   5|     10000|    1000|0.69525061|  PASSED  
+    rgb_permutations|   2|    100000|     100|0.63440911|  PASSED  
+    rgb_permutations|   3|    100000|     100|0.51357563|  PASSED  
+    rgb_permutations|   4|    100000|     100|0.49102596|  PASSED  
+    rgb_permutations|   5|    100000|     100|0.97006888|  PASSED  
+      rgb_lagged_sum|   0|   1000000|     100|0.51863762|  PASSED  
+      rgb_lagged_sum|   1|   1000000|     100|0.82222588|  PASSED  
+      rgb_lagged_sum|   2|   1000000|     100|0.89583184|  PASSED  
+      rgb_lagged_sum|   3|   1000000|     100|0.87004572|  PASSED  
+      rgb_lagged_sum|   4|   1000000|     100|0.82876171|  PASSED  
+      rgb_lagged_sum|   5|   1000000|     100|0.30499386|  PASSED  
+      rgb_lagged_sum|   6|   1000000|     100|0.15703488|  PASSED  
+      rgb_lagged_sum|   7|   1000000|     100|0.77170512|  PASSED  
+      rgb_lagged_sum|   8|   1000000|     100|0.06584005|  PASSED  
+      rgb_lagged_sum|   9|   1000000|     100|0.82882631|  PASSED  
+      rgb_lagged_sum|  10|   1000000|     100|0.85595225|  PASSED  
+      rgb_lagged_sum|  11|   1000000|     100|0.93193598|  PASSED  
+      rgb_lagged_sum|  12|   1000000|     100|0.94768551|  PASSED  
+      rgb_lagged_sum|  13|   1000000|     100|0.86581017|  PASSED  
+      rgb_lagged_sum|  14|   1000000|     100|0.09114863|  PASSED  
+      rgb_lagged_sum|  15|   1000000|     100|0.71754848|  PASSED  
+      rgb_lagged_sum|  16|   1000000|     100|0.86245672|  PASSED  
+      rgb_lagged_sum|  17|   1000000|     100|0.97527681|  PASSED  
+      rgb_lagged_sum|  18|   1000000|     100|0.43037719|  PASSED  
+      rgb_lagged_sum|  19|   1000000|     100|0.43576538|  PASSED  
+      rgb_lagged_sum|  20|   1000000|     100|0.85766370|  PASSED  
+      rgb_lagged_sum|  21|   1000000|     100|0.42113425|  PASSED  
+      rgb_lagged_sum|  22|   1000000|     100|0.76660360|  PASSED  
+      rgb_lagged_sum|  23|   1000000|     100|0.53890186|  PASSED  
+      rgb_lagged_sum|  24|   1000000|     100|0.85580447|  PASSED  
+      rgb_lagged_sum|  25|   1000000|     100|0.75869945|  PASSED  
+      rgb_lagged_sum|  26|   1000000|     100|0.52664870|  PASSED  
+      rgb_lagged_sum|  27|   1000000|     100|0.67218249|  PASSED  
+      rgb_lagged_sum|  28|   1000000|     100|0.74433077|  PASSED  
+      rgb_lagged_sum|  29|   1000000|     100|0.98208371|  PASSED  
+      rgb_lagged_sum|  30|   1000000|     100|0.90831255|  PASSED  
+      rgb_lagged_sum|  31|   1000000|     100|0.73483671|  PASSED  
+      rgb_lagged_sum|  32|   1000000|     100|0.54083493|  PASSED  
+     rgb_kstest_test|   0|     10000|    1000|0.63855543|  PASSED  
+     dab_bytedistrib|   0|  51200000|       1|0.73300979|  PASSED  
+             dab_dct| 256|     50000|       1|0.20456415|  PASSED  
+Preparing to run test 207.  ntuple = 0
+        dab_filltree|  32|  15000000|       1|0.03180408|  PASSED  
+        dab_filltree|  32|  15000000|       1|0.12414087|  PASSED  
+Preparing to run test 208.  ntuple = 0
+       dab_filltree2|   0|   5000000|       1|0.47040117|  PASSED  
+       dab_filltree2|   1|   5000000|       1|0.76658599|  PASSED  
+Preparing to run test 209.  ntuple = 0
+        dab_monobit2|  12|  65000000|       1|0.39082054|  PASSED  
