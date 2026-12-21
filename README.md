@@ -192,14 +192,14 @@ through stdin. The full reports are in `results/TestU01/` and `results/Dieharder
 | Name | SmallCrush | Crush | BigCrush | Dieharder |
 |---|---|---|---|---|
 | `N8` | passed | passed | passed | passed |
-| `N17` | passed | passed | passed | |
-| `N40` | passed | passed | passed | |
-| `N60` | passed | passed | passed | |
-| `N96` | passed | passed | passed | |
-| `N120` | passed | passed | passed | |
+| `N17` | passed | passed | passed | passed |
+| `N40` | passed | passed | passed | passed |
+| `N60` | passed | passed | passed | passed |
+| `N96` | passed | passed | passed | passed, except `diehard_sums` (see below) |
+| `N120` | passed | passed | passed | passed |
 | `N240` | passed | passed | passed | passed |
 | `N256` | passed | passed | passed | passed |
-| `N256-large-s` | passed | passed | passed | |
+| `N256-large-s` | passed | passed | passed | passed |
 
 As a check of the test setup, a plain counter $0, 1, 2, \dots$ fails all 15 SmallCrush statistics.
 
@@ -228,11 +228,22 @@ $p = 0.9992$; on $N = 240$, HammingWeight2 with $p = 1.5 \times 10^{-5}$; on $N 
 | RandomWalk1 C, $L = 50$ | `N8` | 0.9993 | 0.81, 0.95, 0.10, 0.23 |
 | HammingWeight2 | `N240` | $1.5 \times 10^{-5}$ | 0.15, 0.39, 0.85, 0.33 |
 
-Dieharder was run on $N = 8$, 240 and 256 with all its tests (`dieharder -a`, 114 results) and
-`-Y 1`, which reruns a test with more samples when its result is WEAK (outside about
-$[0.005, 0.995]$), until the result passes or fails. All 114 passed on all three sets; there were
-five WEAK results, all of which passed on rerun: on $N = 8$, sts_serial (ntup 12 and 13) and
-rgb_minimum_distance (ntup 4); on $N = 240$, sts_serial (ntup 2); on $N = 256$, sts_serial (ntup 5).
+Dieharder was run on all nine sets with all its tests (`dieharder -a`, 114 results) and `-Y 1`,
+which reruns a test with more samples when its result is WEAK (outside about $[0.005, 0.995]$),
+until the result passes or fails. Every WEAK result passed when rerun, and all 114 tests passed on
+eight of the nine sets. The exception is `diehard_sums` on $N = 96$: WEAK at the default 100
+samples ($p = 0.003$), it was rerun with more samples until it failed at 1100
+($p = 4.2 \times 10^{-7}$). This is a fault of the test, not of the generator:
+
+- Dieharder itself lists `diehard_sums` as "Do Not Use" (`dieharder -l`); it is the only test so
+  marked.
+- With 1100 samples, Dieharder's own Mersenne Twister (`mt19937`) fails it, and its AES generator
+  (`AES_OFB`) is WEAK or fails. As more samples are added, the test detects its own deviation from
+  uniform p-values, whatever the generator.
+- On $N = 96$ with seeds 2 to 5 and the default 100 samples it passes ($p = 0.059$, 0.52, 0.024 and
+  0.025).
+
+These checks are in `results/Dieharder/integer/diehard_sums_check.txt`.
 
 **Why component 0 is not output.** The first version output all $N$ components. All nine parameter
 sets passed SmallCrush. In Crush, which was run on the first six sets, $N = 8$ failed 15 of the 144
