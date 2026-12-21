@@ -192,14 +192,14 @@ through stdin. The full reports are in `results/TestU01/` and `results/Dieharder
 | Name | SmallCrush | Crush | BigCrush | Dieharder |
 |---|---|---|---|---|
 | `N8` | passed | passed | passed | to run |
-| `N17` | passed | passed | | |
-| `N40` | passed | passed | | |
-| `N60` | passed | passed | | |
-| `N96` | passed | passed | | |
-| `N120` | passed | passed | | |
+| `N17` | passed | passed | passed | |
+| `N40` | passed | passed | passed | |
+| `N60` | passed | passed | passed | |
+| `N96` | passed | passed | passed | |
+| `N120` | passed | passed | passed | |
 | `N240` | passed | passed | passed | to run |
 | `N256` | passed | passed | passed | to run |
-| `N256-large-s` | passed | passed | | |
+| `N256-large-s` | passed | passed | passed | |
 
 As a check of the test setup, a plain counter $0, 1, 2, \dots$ fails all 15 SmallCrush statistics.
 
@@ -211,21 +211,22 @@ WeightDistrib gave 0.91, 0.52, 0.37 and 0.9924. Neither value came back, so both
 chance. A weakness of the generator would give small p-values again, as the Gap test below did for
 the first version, both inside Crush and run on its own.
 
-BigCrush computes 160 statistics for each set; it was run on $N = 8$, 240 and 256, about 3 hours
-and 15 minutes of CPU time each. Five of the 480 values were listed: on $N = 8$, CollisionOver
-($t = 2$) with $p = 0.9994$, CollisionOver ($t = 14$) with $p = 0.9991$ and RandomWalk1 (statistic C,
-$L = 50$) with $p = 0.9993$; on $N = 240$, HammingWeight2 with $p = 1.5 \times 10^{-5}$; on $N = 256$,
-Gap ($\beta = 1/128$) with $p = 6.7 \times 10^{-4}$. The same five tests were run on their own with
-seeds 2 to 5. All 20 runs gave p-values inside $[0.001, 0.999]$, so all five values are counted as
-chance:
+BigCrush computes 160 statistics for each set; each run took between 3 hours 7 minutes and 3 hours
+21 minutes of CPU time. Six of the 1440 values were listed, where chance alone gives about 3:
+on $N = 8$, CollisionOver ($t = 2$) with $p = 0.9994$, CollisionOver ($t = 14$) with
+$p = 0.9991$ and RandomWalk1 (statistic C, $L = 50$) with $p = 0.9993$; on $N = 120$, Savir2 with
+$p = 0.9992$; on $N = 240$, HammingWeight2 with $p = 1.5 \times 10^{-5}$; on $N = 256$, Gap
+($\beta = 1/128$) with $p = 6.7 \times 10^{-4}$. The same six tests were run on their own with seeds
+2 to 5. All 24 runs gave p-values inside $[0.001, 0.999]$, so all six values are counted as chance:
 
 | Test | Set | Seed 1 (in BigCrush) | Seeds 2 to 5 |
 |---|---|---|---|
 | CollisionOver, $t = 2$ | `N8` | 0.9994 | 0.94, 0.82, 0.20, 0.87 |
 | CollisionOver, $t = 14$ | `N8` | 0.9991 | 0.76, 0.05, 0.80, 0.76 |
+| Gap, $\beta = 1/128$ | `N256` | $6.7 \times 10^{-4}$ | 0.18, 0.64, 0.13, 0.78 |
+| Savir2 ($\chi^2$ sum) | `N120` | 0.9992 | 0.38, 0.13, 0.38, 0.60 |
 | RandomWalk1 C, $L = 50$ | `N8` | 0.9993 | 0.81, 0.95, 0.10, 0.23 |
 | HammingWeight2 | `N240` | $1.5 \times 10^{-5}$ | 0.15, 0.39, 0.85, 0.33 |
-| Gap, $\beta = 1/128$ | `N256` | $6.7 \times 10^{-4}$ | 0.18, 0.64, 0.13, 0.78 |
 
 **Why component 0 is not output.** The first version output all $N$ components. All nine parameter
 sets passed SmallCrush. In Crush, which was run on the first six sets, $N = 8$ failed 15 of the 144
@@ -270,7 +271,7 @@ python3 -m integer_code.stream N240 1 | ../results/scripts/testu01_stdin smallcr
 `~/TestU01` (`results/scripts/prepare_install_build_TestU01.sh` installs it there), and
 `results/scripts/run_integer_mixmax_tests.sh` runs Crush, BigCrush and Dieharder. `testu01_stdin`
 also runs single tests of Crush (`maxoft10`, `weightdistrib8`) and of BigCrush (`collisionover2`,
-`collisionover14`, `gap128`, `randomwalk50`, `hammingweight2`) with the parameters the battery
+`collisionover14`, `gap128`, `savir2`, `randomwalk50`, `hammingweight2`) with the parameters the battery
 uses, to recheck a suspect p-value with other seeds.
 
 The period checks, from `src/` (about 7 minutes on one core; `--paper` adds the rows of [7]
