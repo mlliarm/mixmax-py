@@ -27,6 +27,18 @@
  *   maxoft10        sknuth_MaxOft,        N = 5, n = 10^7, r = 0, d = 10^5, t = 10 (Crush test 42)
  *   weightdistrib8  svaria_WeightDistrib, N = 1, n = 2*10^6, r = 8, k = 256,
  *                   alpha = 0, beta = 0.125 (Crush test 52)
+ *
+ * Single tests of BigCrush, with the parameters BigCrush uses:
+ *   collisionover2   smarsa_CollisionOver,  N = 30, n = 2*10^7, r = 9, d = 2^21, t = 2
+ *                    (BigCrush test 4)
+ *   collisionover14  smarsa_CollisionOver,  N = 30, n = 2*10^7, r = 27, d = 8, t = 14
+ *                    (BigCrush test 10)
+ *   gap128           sknuth_Gap,            N = 1, n = 10^8, r = 0, alpha = 0, beta = 1/128
+ *                    (BigCrush test 36)
+ *   randomwalk50     swalk_RandomWalk1,     N = 1, n = 10^8, r = 25, s = 5, L0 = L1 = 50
+ *                    (BigCrush test 75, statistic C)
+ *   hammingweight2   sstring_HammingWeight2, N = 10, n = 10^9, r = 0, s = 3, L = 10^6
+ *                    (BigCrush test 90)
  */
 
 #include <stdio.h>
@@ -38,6 +50,9 @@
 #include "bbattery.h"
 #include "sknuth.h"
 #include "svaria.h"
+#include "smarsa.h"
+#include "swalk.h"
+#include "sstring.h"
 
 #define BUFFER_WORDS (1 << 16)
 
@@ -60,7 +75,7 @@ static unsigned int next_word(void)
 int main(int argc, char *argv[])
 {
     if (argc < 2) {
-        fprintf(stderr, "usage: %s smallcrush|crush|bigcrush|maxoft10|weightdistrib8 [name]\n", argv[0]);
+        fprintf(stderr, "usage: %s smallcrush|crush|bigcrush|<single test> [name]\n", argv[0]);
         return EXIT_FAILURE;
     }
     char *name = argc > 2 ? argv[2] : "stdin";
@@ -76,6 +91,16 @@ int main(int argc, char *argv[])
         sknuth_MaxOft(gen, NULL, 5, 10000000, 0, 100000, 10);
     else if (strcmp(argv[1], "weightdistrib8") == 0)
         svaria_WeightDistrib(gen, NULL, 1, 2000000, 8, 256, 0.0, 0.125);
+    else if (strcmp(argv[1], "collisionover2") == 0)
+        smarsa_CollisionOver(gen, NULL, 30, 20000000, 9, 2097152, 2);
+    else if (strcmp(argv[1], "collisionover14") == 0)
+        smarsa_CollisionOver(gen, NULL, 30, 20000000, 27, 8, 14);
+    else if (strcmp(argv[1], "gap128") == 0)
+        sknuth_Gap(gen, NULL, 1, 100000000, 0, 0.0, 1.0 / 128.0);
+    else if (strcmp(argv[1], "randomwalk50") == 0)
+        swalk_RandomWalk1(gen, NULL, 1, 100000000, 25, 5, 50, 50);
+    else if (strcmp(argv[1], "hammingweight2") == 0)
+        sstring_HammingWeight2(gen, NULL, 10, 1000000000, 0, 3, 1000000);
     else {
         fprintf(stderr, "unknown battery: %s\n", argv[1]);
         return EXIT_FAILURE;
