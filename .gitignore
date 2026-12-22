@@ -19,3 +19,9 @@ imag_parts_*.txt
 
 # TestU01 runner binary
 results/scripts/testu01_stdin
+
+# LaTeX build files of the report
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc

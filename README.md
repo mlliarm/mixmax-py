@@ -9,6 +9,9 @@ the MIXMAX C-system matrices $A(N,s,m)$.
 > on Zenodo, has only the matrices, their spectra and an experimental floating-point generator.
 
 ## Contents
+* **A report on version 2.0** ([`report/mixmax-report.pdf`](report/mixmax-report.pdf)): the
+  generator, the choices of this implementation, the period of each parameter set, skipping ahead
+  and the statistical tests, with the results below in one document.
 * **The MIXMAX generator** (`src/integer_code/`, new in 2.0): exact arithmetic modulo the prime
   $p = 2^{61}-1$, an $O(N)$ update, skipping ahead by any number of steps, all parameter sets of
   the papers with checks of their periods, a pure Python version and a Cython version that gives
@@ -245,6 +248,14 @@ samples ($p = 0.003$), it was rerun with more samples until it failed at 1100
 
 These checks are in `results/Dieharder/integer/diehard_sums_check.txt`.
 
+In the first pass over the nine sets, 25 of the 1026 Dieharder results were WEAK, 22 of them with
+p-values close to 1, where about 10 would be expected if every p-value were exactly uniform. Three
+runs of the same command on Dieharder's AES generator, as a baseline, gave 6 WEAK in 342 results,
+and 8 p-values above 0.99 where 3.4 are expected; MIXMAX does not differ significantly from it
+(Fisher's exact test: $p = 0.54$ for the WEAK rate, $p = 0.38$ for p-values above 0.99). So the
+excess comes from Dieharder's p-values, not from the generator. The baseline runs are in
+`results/Dieharder/baseline/`.
+
 **Why component 0 is not output.** The first version output all $N$ components. All nine parameter
 sets passed SmallCrush. In Crush, which was run on the first six sets, $N = 8$ failed 15 of the 144
 statistics (among them the Gap test, with $\chi^2 = 18267$ for 106 degrees of freedom) and $N = 17$
@@ -382,7 +393,8 @@ The project is archived on Zenodo:
 
 ## License
 The code is licensed under the GNU General Public License v3.0 or later
-(see [`LICENSE`](LICENSE)). The report
+(see [`LICENSE`](LICENSE)). The reports
+[`report/mixmax-report.pdf`](report/mixmax-report.pdf) (with its LaTeX source) and
 [`Report_on_failing_values.pdf`](Report_on_failing_values.pdf) and the eigenvalue plots in
 `images/` are licensed under the Creative Commons Attribution 4.0 International licence
 (CC BY 4.0, see [`LICENSE-CC-BY-4.0`](LICENSE-CC-BY-4.0)).
@@ -394,8 +406,8 @@ Dieharder results) was prepared with the help of Claude (Anthropic) and reviewed
 
 The integer generator of version 2.0 (`src/integer_code/`), its tests (`tests/`) and the TestU01
 runner were written by Claude (Anthropic) from the papers [1, 7], under the author's direction; the
-author reviewed them and decided the design choices. The README for 2.0 was written with the help
-of Claude and reviewed by the author. The first version of the generator output all $N$
+author reviewed them and decided the design choices. The README for 2.0 and the report
+`report/mixmax-report.pdf` were written with the help of Claude and reviewed by the author. The first version of the generator output all $N$
 components of the state vector; it was changed to leave out component 0 after TestU01 Crush found
 the failures described in [Statistical tests](#statistical-tests).
 
