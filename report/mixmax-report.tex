@@ -1,0 +1,640 @@
+% mixmax-py 2.0.0: report on the MIXMAX generator in exact integer arithmetic.
+% Copyright (C) 2026  Michail Liarmakopoulos. Licensed under CC BY 4.0 (see LICENSE-CC-BY-4.0).
+% Compile with pdflatex (twice):  pdflatex mixmax-report.tex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{libertine}
+\usepackage[libertine]{newtxmath}
+\usepackage[scaled=0.85]{beramono}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{xcolor}
+\usepackage{url}
+\urlstyle{tt}
+\usepackage[colorlinks=true,linkcolor=black!70!blue,citecolor=black!70!blue,urlcolor=black!70!blue]{hyperref}
+
+\graphicspath{{../images/}}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\Fp}{\mathbb{F}_p}
+
+\hypersetup{
+  pdftitle={The MIXMAX random number generator in exact integer arithmetic},
+  pdfauthor={Michail Liarmakopoulos},
+  pdfsubject={Report accompanying mixmax-py 2.0.0},
+  pdfkeywords={MIXMAX, pseudorandom number generator, Anosov C-systems, period, TestU01, Dieharder},
+}
+
+\title{The MIXMAX random number generator\\ in exact integer arithmetic\\[4pt]
+\large Implementation, period and statistical tests}
+\author{Michail Liarmakopoulos}
+\date{Report accompanying \textsf{mixmax-py} 2.0.0, December 2026\thanks{Software and all results:
+\url{https://github.com/mlliarm/mixmax-py}, archived on Zenodo, \href{https://doi.org/10.5281/zenodo.25440952}{doi:10.5281/zenodo.25440952}.
+This report is licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0);
+the code is licensed under the GNU General Public License v3.0 or later.}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+MIXMAX is a family of pseudorandom number generators based on the linear automorphisms of the
+torus given by the matrices $A(N,s,m)$ of K.~Savvidy and G.~Savvidy. This report describes
+\textsf{mixmax-py} 2.0.0, an implementation of MIXMAX in exact integer arithmetic modulo the
+Mersenne prime $p = 2^{61}-1$, written in pure Python and in Cython from the published papers. It
+covers the $O(N)$ update of the state, the choices the papers leave open (seeding and which
+components to output), skipping ahead by any number of steps in $O(N^2 \log S)$ operations, and
+exact checks of the period conditions for the nine parameter sets of the papers: all nine
+characteristic polynomials are irreducible, and the factor by which each period falls short of the
+maximum $q = (p^N-1)/(p-1)$ is 1, 2, 3, 4 or 64, up to primes above the trial bound. The output
+passes TestU01 SmallCrush, Crush and BigCrush for all nine sets, and every p-value that TestU01
+flagged was rechecked with other seeds and did not recur. It passes the Dieharder suite too, apart
+from one result for one set in a test that Dieharder itself marks ``Do Not Use''. A first version that output every
+component of the state failed Crush for small $N$, and the report explains why. The report also
+summarises the material of release 1.0.0: the spectra of the matrices and a floating-point
+generator kept as a documented negative result.
+\end{abstract}
+
+\tableofcontents
+
+%======================================================================
+\section{Introduction}
+
+MIXMAX was introduced by G.~Savvidy and N.~Ter-Arutyunyan-Savvidy~\cite{savvidy1991} as a random
+number generator built on Anosov C-systems: hyperbolic linear automorphisms of the
+$N$-dimensional torus, whose trajectories are mixing and have positive Kolmogorov entropy. The
+generator was developed into its present form by K.~Savvidy~\cite{savvidy2015}, with the matrix
+$A(N,s)$, arithmetic modulo $p = 2^{61}-1$, an $O(N)$ algorithm for the matrix--vector product and
+a method to skip ahead, and extended by K.~Savvidy and G.~Savvidy~\cite{savvidy2016} to the
+three-parameter family $A(N,s,m)$, for which they computed the spectra and entropies and proposed
+new parameter sets.
+
+Release 1.0.0 of \textsf{mixmax-py} constructed the matrices $A(N,s)$ and $A(N,s,m)$ in floating
+point and computed their eigenvalues, entropies, condition numbers and determinants. It also had an
+experimental generator that applied $A$ to a vector of floats; that generator is not MIXMAX, and
+\S\ref{sec:float} explains why it fails statistical tests.
+
+Release 2.0.0 adds the MIXMAX generator itself, in exact integer arithmetic. It was written from
+the papers~\cite{savvidy2015,savvidy2016} alone. This report describes the algorithm
+(\S\ref{sec:algorithm}), the choices of this implementation (\S\ref{sec:choices}), how it is
+checked (\S\ref{sec:checks}), the period of every parameter set (\S\ref{sec:period}), skipping
+ahead (\S\ref{sec:skip}) and the statistical tests (\S\ref{sec:stats}).
+
+%======================================================================
+\section{The generator}\label{sec:algorithm}
+
+\subsection{The matrix and the recursion}
+MIXMAX iterates the linear map defined by the matrix $A(N,s,m)$ on the rational sublattice
+$u_i = a_i/p$ of the unit torus. The state is a vector $a$ of $N$ integers in $[0,p)$, not all
+zero, and one step is
+\begin{equation}
+  a' = A(N,s,m)\, a \bmod p, \qquad p = 2^{61}-1,
+\end{equation}
+with the matrix of \cite[eq.~3.12]{savvidy2016}; for $m=1$ it is $A(N,s)$ of
+\cite[eq.~2]{savvidy2015}:
+\begin{equation}\label{eq:matrix}
+A(N,s,m) = \begin{pmatrix}
+1 & 1 & 1 & 1 & \cdots & 1 & 1 \\
+1 & 2 & 1 & 1 & \cdots & 1 & 1 \\
+1 & m+2+s & 2 & 1 & \cdots & 1 & 1 \\
+1 & 2m+2 & m+2 & 2 & \cdots & 1 & 1 \\
+\vdots & & & & \ddots & & \vdots \\
+1 & (N-2)m+2 & (N-3)m+2 & (N-4)m+2 & \cdots & m+2 & 2
+\end{pmatrix}.
+\end{equation}
+Its determinant is 1, so the map is an automorphism of the torus and of the lattice.
+
+\subsection{The update in \texorpdfstring{$O(N)$}{O(N)} operations}
+The product $A\,a$ costs $O(N)$ operations instead of $O(N^2)$. Subtracting row $i-1$ of
+\eqref{eq:matrix} from row $i$ leaves $m$ times the partial sum $b_{i-1} = a_1 + \dots + a_{i-1}$
+plus $a_i$, so, counting indices from 0,
+\begin{equation}\label{eq:update}
+a'_0 = \sum_{j=0}^{N-1} a_j, \qquad
+a'_i = a'_{i-1} + m\, b_{i-1} + a_i \quad (i = 1, \dots, N-1), \qquad
+a'_2 \leftarrow a'_2 + s\, a_1,
+\end{equation}
+all modulo $p$. For $m = 1$ these are eqs.~11--12 of \cite{savvidy2015}. Eq.~12 there is printed
+as $a'_i \leftarrow a_{i-1} + b_i$; read literally it does not give the matrix of eq.~2 of the
+same paper, and it must be read as $a'_i \leftarrow a'_{i-1} + b_i$.
+
+\subsection{Arithmetic modulo \texorpdfstring{$2^{61}-1$}{2\^{}61-1}}
+Because $p = 2^{61}-1$ is a Mersenne prime, $2^{61} \equiv 1 \pmod p$, and a number is reduced
+modulo $p$ by adding its bits above position 61 to its lower 61 bits. The pure Python version
+works with Python integers; the Cython version uses this reduction with 64-bit integers, and
+128-bit products for the multiplications by $m$ and $s$. Both give the same sequence; the Cython
+version produces about 100 million numbers per second on one core of a desktop computer, about
+50 times as many as the pure Python version.
+
+\subsection{Parameter sets}
+The implementation has the nine parameter sets of the papers (Table~\ref{tab:params}).
+\cite{savvidy2016} describes $N = 240$ as the best of the three-parameter family; \code{N256} is
+the original MIXMAX of \cite{savvidy2015}, and the parameter set of the floating-point generator
+of release 1.0.0. The papers call $q = (p^N-1)/(p-1)$ the period; \S\ref{sec:period} checks how
+much of it each set reaches.
+
+\begin{table}[ht]
+\centering
+\caption{The parameter sets. The entropy $h$ and $\log_{10} q$ are the values given in the papers.}
+\label{tab:params}
+\small
+\begin{tabular}{lrrrrrl}
+\toprule
+Name & $N$ & $s$ & $m$ & Entropy $h$ & $\log_{10} q$ & Source \\
+\midrule
+\code{N8}   & 8   & 0 & $2^{53}+1$ & 220.4  & 129  & \cite[Table 3]{savvidy2016} \\
+\code{N17}  & 17  & 0 & $2^{36}+1$ & 374.3  & 294  & \cite[Table 3]{savvidy2016} \\
+\code{N40}  & 40  & 0 & $2^{42}+1$ & 1106.3 & 716  & \cite[Table 3]{savvidy2016} \\
+\code{N60}  & 60  & 0 & $2^{52}+1$ & 2090.5 & 1083 & \cite[Table 3]{savvidy2016} \\
+\code{N96}  & 96  & 0 & $2^{55}+1$ & 3583.6 & 1745 & \cite[Table 3]{savvidy2016} \\
+\code{N120} & 120 & 1 & $2^{51}+1$ & 4171.4 & 2185 & \cite[Table 3]{savvidy2016} \\
+\code{N240} & 240 & 487013230256099140 & $2^{51}+1$ & 8679.2 & 4389 & \cite[Table 3]{savvidy2016} \\
+\code{N256} & 256 & $-1$ & 1 & 164.5 & 4682 & \cite[Table 1]{savvidy2016}, \cite[Table 1]{savvidy2015} \\
+\code{N256-large-s} & 256 & 487013230256099064 & 1 & 193.6 & 4682 & \cite[Table 1]{savvidy2016} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%======================================================================
+\section{Choices of this implementation}\label{sec:choices}
+
+The papers define the matrix, the modulus and the recursion, but not how to seed the state or
+which numbers to output. These choices are ours.
+
+\paragraph{Seeding.} An integer seed is expanded to the $N$ components of the state with SHA-256.
+A state vector of $N$ integers, not all zero modulo $p$, can also be given directly.
+
+\paragraph{First output.} The state is multiplied by $A$ once before the first output, so the seed
+itself is never output.
+
+\paragraph{Output.} Each step outputs components $1, \dots, N-1$ of the new state, in order;
+component 0 is not output. The reason is in the first two rows of $A$, which differ only in
+column 1: by \eqref{eq:update}, $a'_1 = a'_0 + a_1$. If component 0 were output too, the output
+sequence $x_t$ would be $a'_0, a'_1, \dots, a'_{N-1}$ for each step, and the relation would read
+\begin{equation}\label{eq:fibonacci}
+x_t = x_{t-1} + x_{t-N},
+\end{equation}
+since $a'_0$ is the previous output and $a_1$ the output $N$ places earlier. This is the relation
+of a lagged Fibonacci generator with lags 1 and $N$, and statistical tests detect it when $N$ is
+small. Our first version did output all $N$ components, and TestU01 Crush found the failures
+described in \S\ref{sec:first}. Leaving out component 0 removes the relation; the tests of
+\S\ref{sec:checks} check that the output has no relation $x_t = x_{t-1} + x_{t-L}$ for lags $L$
+near $N$.
+
+\paragraph{Formats.} \code{next\_int()} gives the 61-bit component $a_i \in [0, p-1]$;
+\code{next\_float()} gives its 53 most significant bits as a double in $[0,1)$,
+$\lfloor a_i/2^8 \rfloor \cdot 2^{-53}$, which is exact and never rounds up to 1;
+\code{next\_uint32()} gives the 32 most significant bits, $\lfloor a_i / 2^{29} \rfloor$. The
+statistical tests use the last of these.
+
+%======================================================================
+\section{How the implementation is checked}\label{sec:checks}
+
+The test suite (584 tests, run with \code{pytest}) checks the implementation against the
+definitions in the papers, with exact integer arithmetic:
+\begin{itemize}
+\item the $O(N)$ update \eqref{eq:update} equals the dense product $A\,a \bmod p$ for every
+  parameter set of the papers and 180 other cases, including unit vectors and the largest values
+  $a_i = p-1$;
+\item $\det A(N,s,m) = 1$;
+\item the characteristic polynomial given by the recursion of \cite[eqs.~13--14]{savvidy2015}
+  equals $\det(xI - A(N,s))$ for $N$ from 4 to 15;
+\item the Cython and the pure Python versions give identical sequences;
+\item the output has no relation $x_t = x_{t-1} + x_{t-L}$ for lags $L$ near $N$;
+\item the integer matrix agrees with the floating-point construction of release 1.0.0;
+\item the period computation of \S\ref{sec:period}: for small primes $p$, the irreducibility test
+  agrees with a search for divisors and the computed period equals the period found by iterating
+  the recursion; the characteristic polynomial agrees with \cite[eqs.~13--14]{savvidy2015} up to
+  $N = 256$ and with $\det(xI-A)$ for $m \neq 1$; and the results agree with
+  \cite[Table 1]{savvidy2015};
+\item skipping $S$ steps (\S\ref{sec:skip}) equals $S$ iterations, the dense matrix power
+  $A^S \bmod p$, and the sum of two smaller skips; skipping by the periods found in
+  \S\ref{sec:period} returns to the same state.
+\end{itemize}
+
+%======================================================================
+\section{The period}\label{sec:period}
+
+\subsection{The conditions}
+Let $P(x) = \det(xI - A)$ be the characteristic polynomial of $A$ over $\Fp$. If $P$ is
+irreducible, $\Fp[x]/(P)$ is the field $\mathbb{F}_{p^N}$, and $A$ acts on $\Fp^N$ as
+multiplication by $x$ does on that field. Every nonzero state then has the same period: the
+multiplicative order of $x$ in $\mathbb{F}_{p^N}$. The norm of $x$ is the product of its
+conjugates, $\prod_{i=0}^{N-1} x^{p^i} = x^{(p^N-1)/(p-1)}$, and it equals
+$(-1)^N P(0) = \det A = 1$. So the order of $x$ divides
+\begin{equation}
+  q = \frac{p^N - 1}{p - 1},
+\end{equation}
+and, as in \cite[section 3]{savvidy2015}, the period equals $q$ if and only if $P$ is irreducible
+and $x^{q/r} \neq 1$ modulo $P$ for every prime $r$ dividing $q$. In general the period is $q$
+divided by the parts of $q$ that $x$ does not need.
+
+\subsection{Method}
+\code{src/integer\_code/period.py} computes, all in exact arithmetic:
+\begin{enumerate}
+\item $P(x)$, by the Berlekamp--Massey algorithm~\cite{massey1969} applied to a sequence
+  $w \cdot A^t a$ of length $2N$;
+\item whether $P$ is irreducible, by Rabin's test~\cite{rabin1980}, with the powers
+  $x^{p^i} \bmod P$ computed by the Frobenius map;
+\item the prime factors of $q$. Since $p^N - 1 = \prod_{d \mid N} \Phi_d(p)$, with $\Phi_d$ the
+  cyclotomic polynomials and $\Phi_1(p) = p-1$,
+  \begin{equation}
+    q = \prod_{d \mid N,\ d > 1} \Phi_d(p).
+  \end{equation}
+  A prime factor of $\Phi_d(p)$ either divides $d$ or is of the form $kd + 1$, so each
+  $\Phi_d(p)$ is divided by these primes, with $k$ up to $10^6$. A remaining cofactor is tested
+  with the Baillie--PSW test~\cite{baillie1980} and, when possible, proved prime by Pocklington's
+  theorem~\cite{pocklington1914};
+\item for each prime $r$ found, the exact power of $r$ that divides the period; and for each
+  cofactor $c$ that could not be factored, whether $x^{q/c} \neq 1$. If so, at least one prime
+  factor of $c$ divides the period.
+\end{enumerate}
+Polynomial products modulo $P$ use Kronecker substitution, which reduces them to products of large
+integers. The full computation for the nine sets takes about 7 minutes on one core.
+
+\subsection{Results}
+All nine characteristic polynomials are irreducible. Table~\ref{tab:period} gives the results.
+
+\begin{table}[ht]
+\centering
+\caption{The period of each parameter set. Third column: $q$ divided by the period, proved up to
+primes above the trial bound (see the text). Last column: a lower bound on the period that is
+proved without that proviso.}
+\label{tab:period}
+\begin{tabular}{lrrlr}
+\toprule
+Name & $\log_{10} q$ & $q$/period & Where the period falls short of $q$ & $\log_{10}$ period $>$ \\
+\midrule
+\code{N8}   & 128.54  & 4  & $2^{63}$ divides $q$, $2^{61}$ the period & 64.2 \\
+\code{N17}  & 293.81  & 1  & & 7.2 \\
+\code{N40}  & 716.15  & 1  & & 121.8 \\
+\code{N60}  & 1083.41 & 1  & & 208.4 \\
+\code{N96}  & 1744.47 & 3  & 3 divides $q$, not the period & 178.4 \\
+\code{N120} & 2185.18 & 64 & $2^{63}$ divides $q$, $2^{57}$ the period & 248.8 \\
+\code{N240} & 4388.72 & 2  & $2^{64}$ divides $q$, $2^{63}$ the period & 292.6 \\
+\code{N256} & 4682.52 & 1  & & 142.1 \\
+\code{N256-large-s} & 4682.52 & 1 & & 142.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+$q$ is not fully factored for any set, so each value in the third column is proved only up to
+primes not found: $q$/period is the number given, or that number times a product of primes above
+the trial bound (at least $5 \cdot 10^6$). By the argument of \cite{savvidy2015} after eq.~7, the
+chance of this is of order one over the bound. The last column is proved unconditionally: it is
+the part of the period that was found exactly, times the trial bound for each unfactored cofactor
+$c$ with $x^{q/c} \neq 1$.
+
+Two cases are at the limits of the method:
+\begin{itemize}
+\item for \code{N8}, $q$ is factored except for one factor of 235 bits that passes the
+  Baillie--PSW test but could not be proved prime: if it is prime, $q$/period is exactly 4;
+\item for \code{N17}, $q = \Phi_{17}(p)$ has no prime factor below $1.7 \cdot 10^7$, and nothing
+  more is known about the period than that it divides $q$ and exceeds $1.7 \cdot 10^7$.
+\end{itemize}
+So the periods of \code{N8}, \code{N96}, \code{N120} and \code{N240} are at most $q/4$, $q/3$,
+$q/64$ and $q/2$, where \cite{savvidy2016} gives $q$. These reductions remove at most two of the
+digits of $q$.
+
+As a check, the same code gives the values of $q$/period in \cite[Table 1]{savvidy2015} for all
+its rows with $N \le 256$: 4, 32, 4, 4, 8, 2 and 1 for $N = 10$, 16, 40, 44, 64, 88 and 256. The
+full output is in \nolinkurl{results/period/period_report.txt}.
+
+%======================================================================
+\section{Skipping ahead}\label{sec:skip}
+
+\code{skip(S)} advances the state by $S$ steps without computing the steps in between, following
+\cite[eqs.~5, 6 and 15]{savvidy2015}. By the Cayley--Hamilton theorem $P(A) = 0$, so
+$A^S = E(A)$ with
+\begin{equation}
+E(x) = x^S \bmod P(x) = e_0 + e_1 x + \dots + e_{N-1} x^{N-1},
+\end{equation}
+and therefore
+\begin{equation}
+a(t+S) = A^S a(t) = \sum_{i=0}^{N-1} e_i\, a(t+i).
+\end{equation}
+Computing $E$ by exponentiation modulo $P$ costs $O(N^2 \log S)$ operations. Applying it costs
+$O(N^2)$: the $N$ states $a(t), \dots, a(t+N-1)$ by the $O(N)$ update, and their linear
+combination. $A^S$ is never formed. Each step gives $N-1$ outputs, so on a new generator
+\code{skip(S)} skips the first $S(N-1)$ numbers. Table~\ref{tab:skip} gives the time of one skip.
+
+\begin{table}[ht]
+\centering
+\caption{Time for one skip (pure Python polynomial arithmetic, one core).}
+\label{tab:skip}
+\begin{tabular}{lrrr}
+\toprule
+ & $S = 2^{64}$ & $S = 2^{256}$ & $S = 2^{1024}$ \\
+\midrule
+\code{N8}   & 2 ms    & 5 ms    & 21 ms \\
+\code{N17}  & 3 ms    & 11 ms   & 47 ms \\
+\code{N240} & 0.14 s  & 0.48 s  & 1.8 s \\
+\code{N256} & 0.16 s  & 0.64 s  & 2.8 s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This gives non-overlapping streams for parallel This gives non-overlapping streams for parallel computations: stream $k$ starts with a skip of
+$k \cdot 2^{200}$ steps. Streams of up to $2^{200}$ steps each do not overlap as long as the
+number of streams times $2^{200}$ stays below the period. For \code{N240} the period is proved to
+exceed $10^{292}$ (Table~\ref{tab:period}), which allows more than $2^{700}$ streams.
+
+%======================================================================
+\section{Statistical tests}\label{sec:stats}
+
+\subsection{Setup}
+The generator was tested with TestU01 1.2.3~\cite{lecuyer2007} (SmallCrush, Crush and BigCrush)
+and Dieharder 3.31.1~\cite{dieharder}. The 32 most significant bits of each output
+(\code{next\_uint32()}) are written to standard output and read by the test programs through
+standard input; TestU01 reads them with a small runner, \code{results/scripts/testu01\_stdin}.
+All results use seed 1 unless stated otherwise. As a check of the setup, a plain counter
+$0, 1, 2, \dots$ fails all 15 SmallCrush statistics. Table~\ref{tab:stats} summarises the results;
+the full reports are in \code{results/TestU01/} and \code{results/Dieharder/integer/}.
+
+\begin{table}[ht]
+\centering
+\caption{Summary of the statistical tests (seed 1). Each p-value flagged by a battery was
+rechecked with seeds 2 to 5; see the text.}
+\label{tab:stats}
+\begin{tabular}{lcccc}
+\toprule
+Name & SmallCrush & Crush & BigCrush & Dieharder \\
+ & (15 statistics) & (144) & (160) & (114 results) \\
+\midrule
+\code{N8}   & passed & passed & passed & passed \\
+\code{N17}  & passed & passed & passed & passed \\
+\code{N40}  & passed & passed & passed & passed \\
+\code{N60}  & passed & passed & passed & passed \\
+\code{N96}  & passed & passed & passed & passed, except \code{diehard\_sums}$^{*}$ \\
+\code{N120} & passed & passed & passed & passed \\
+\code{N240} & passed & passed & passed & passed \\
+\code{N256} & passed & passed & passed & passed \\
+\code{N256-large-s} & passed & passed & passed & passed \\
+\bottomrule
+\multicolumn{5}{l}{\footnotesize $^{*}$ A test that Dieharder marks ``Do Not Use''; see \S\ref{sec:dieharder}.}
+\end{tabular}
+\end{table}
+
+TestU01 lists every p-value outside $[0.001, 0.999]$. A battery of many statistics gives some such
+values by chance, so each one was rechecked: the test was run again on its own, with the
+parameters the battery uses, and with seeds 2 to 5. A weakness of the generator gives small
+p-values again, as the Gap test did for the first version of the output (\S\ref{sec:first}); a
+chance value does not come back.
+
+\subsection{Crush}
+Crush computes 144 statistics for each set. Two of the 1296 values were listed: MaxOft
+(Anderson--Darling, $t = 10$) on \code{N8} with $p = 0.9991$, and WeightDistrib ($r = 8$) on
+\code{N96} with $p = 1.1 \times 10^{-6}$. Rechecked with seeds 2 to 5, MaxOft gave 0.32, 0.48,
+0.89 and 0.22, and WeightDistrib gave 0.91, 0.52, 0.37 and 0.9924. Neither value came back, so both
+are counted as chance.
+
+\subsection{BigCrush}
+BigCrush computes 160 statistics for each set; each run took between 3~h~7~min and 3~h~21~min of
+CPU time. Six of the 1440 values were listed, where chance alone gives about 3. All six were
+rechecked, and all 24 runs gave p-values inside $[0.001, 0.999]$ (Table~\ref{tab:bigcrush}), so
+the six values are counted as chance. For HammingWeight2 and Savir2, which compute several
+statistics from the same data, the table gives the one that BigCrush lists.
+
+\begin{table}[ht]
+\centering
+\caption{The BigCrush p-values outside $[0.001, 0.999]$ and their rechecks.}
+\label{tab:bigcrush}
+\begin{tabular}{llll}
+\toprule
+Test (BigCrush number) & Set & Seed 1 (in BigCrush) & Seeds 2 to 5 \\
+\midrule
+CollisionOver, $t = 2$ (4)       & \code{N8}   & 0.9994 & 0.94, 0.82, 0.20, 0.87 \\
+CollisionOver, $t = 14$ (10)     & \code{N8}   & 0.9991 & 0.76, 0.05, 0.80, 0.76 \\
+Gap, $\beta = 1/128$ (36)        & \code{N256} & $6.7 \times 10^{-4}$ & 0.18, 0.64, 0.13, 0.78 \\
+Savir2, $\chi^2$ sum (72)        & \code{N120} & 0.9992 & 0.38, 0.13, 0.38, 0.60 \\
+RandomWalk1 C, $L = 50$ (75)     & \code{N8}   & 0.9993 & 0.81, 0.95, 0.10, 0.23 \\
+HammingWeight2 (90)              & \code{N240} & $1.5 \times 10^{-5}$ & 0.15, 0.39, 0.85, 0.33 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Dieharder}\label{sec:dieharder}
+Dieharder was run with all its tests (\code{dieharder -a}, 114 results) and the option
+\code{-Y 1}, which reruns a test with more samples when its result is WEAK (outside about
+$[0.005, 0.995]$), until it passes or fails. In the first pass, 25 of the 1026 results over the
+nine sets were WEAK: 2, 3, 1, 5, 5, 3, 1, 1 and 4 for \code{N8}, \code{N17}, \code{N40},
+\code{N60}, \code{N96}, \code{N120}, \code{N240}, \code{N256} and \code{N256-large-s}, where
+about 10 would be expected if every p-value were exactly uniform. Of the 25, 22 were close to 1,
+that is, the p-values of the samples were spread more evenly than expected. Every WEAK result
+passed when rerun with more samples, except one.
+
+To see whether this excess comes from the generator or from Dieharder, the same command was run
+three times on Dieharder's AES generator (\code{dieharder -g 205 -a -Y 1}) as a baseline
+(Table~\ref{tab:baseline}). AES is above the uniform expectation too: 8 of its 342 first-pass
+p-values were above 0.99, where 3.4 are expected (a probability of 0.024 if the p-values were
+uniform). MIXMAX does not differ significantly from it: Fisher's exact test gives $p = 0.54$ for
+the rate of WEAK results and $p = 0.38$ for the rate of p-values above 0.99. So the excess is in
+Dieharder's p-values, not in the generator; three baseline runs show no detectable difference,
+although they cannot prove that the rates are equal. All six WEAK results of AES passed when rerun.
+
+\begin{table}[ht]
+\centering
+\caption{First pass of \code{dieharder -a -Y 1} (114 results per run), MIXMAX and the AES
+baseline.}
+\label{tab:baseline}
+\begin{tabular}{lrrrrr}
+\toprule
+Generator & Runs & Results & WEAK & $p > 0.99$ & $p < 0.01$ \\
+\midrule
+MIXMAX, the nine sets & 9 & 1026 & 25 (2.4\%) & 36 (3.5\%) & 6 (0.6\%) \\
+AES\_OFB (Dieharder) & 3 & 342 & 6 (1.8\%) & 8 (2.3\%) & 4 (1.2\%) \\
+Exactly uniform p-values & & & 1\% & 1\% & 1\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The exception is \code{diehard\_sums} on \code{N96}: WEAK at the default 100 samples
+($p = 0.003$), it was rerun with more samples until it failed at 1100 ($p = 4.2 \times 10^{-7}$).
+This is a fault of the test, not of the generator:
+\begin{itemize}
+\item Dieharder itself lists \code{diehard\_sums} as ``Do Not Use'' (\code{dieharder -l}); it is
+  the only test so marked;
+\item with 1100 samples, Dieharder's own Mersenne Twister (\code{mt19937}~\cite{matsumoto1998})
+  fails it, and its AES generator (\code{AES\_OFB}) is WEAK or fails. As more samples are added,
+  the test detects its own deviation from uniform p-values, whatever the generator;
+\item on \code{N96} with seeds 2 to 5 and the default 100 samples it passes ($p = 0.059$, 0.52,
+  0.024 and 0.025).
+\end{itemize}
+These checks are in \nolinkurl{results/Dieharder/integer/diehard_sums_check.txt}, and the
+baseline runs in \nolinkurl{results/Dieharder/baseline/}.
+
+\subsection{The first version of the output}\label{sec:first}
+The first version output all $N$ components of the state. All nine parameter sets passed
+SmallCrush. Crush was run on the first six sets: \code{N8} failed 15 of the 144 statistics, among
+them the Gap test with $\chi^2 = 18267$ for 106 degrees of freedom, and \code{N17} failed 3 (Gap
+twice and SumCollector), while \code{N40}, \code{N60}, \code{N96} and \code{N120} passed all of
+them. The cause is the relation \eqref{eq:fibonacci}, which the Gap test detects when the lag $N$
+is small. Run on its own, the same Gap test on \code{N8} gives $\chi^2 = 18283$ with component 0
+in the output and $\chi^2 = 125$ ($p = 0.10$) without it. The output was changed to leave out
+component 0 (\S\ref{sec:choices}), and every result above is for the changed output. The reports
+of the first version are kept in \code{results/TestU01/all-components/}.
+
+%======================================================================
+\section{The matrices and their spectra}\label{sec:spectra}
+
+Release 1.0.0 constructed the matrices $A(N,s)$ and $A(N,s,m)$ in floating point and computed
+their eigenvalues, the Kolmogorov (Anosov) entropy $h = \sum_{|\lambda_k| > 1} \ln |\lambda_k|$,
+condition numbers and determinants. For the two-parameter family the eigenvalues lie on the
+curve of a cardioid (Fig.~\ref{fig:cardioid}), in agreement with~\cite{savvidy2016}; other values
+of $N$ and $s$ give other shapes, and the plots are in \code{images/}. The three-parameter
+matrices $A(N,s,m)$ are constructed too, but the floating-point computation does not reproduce all
+the results of \cite{savvidy2016} for that family.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.6\textwidth]{256_1_1.png}
+\caption{The eigenvalues of $A(256, 1)$ in the complex plane (real part horizontal, imaginary part
+vertical).}
+\label{fig:cardioid}
+\end{figure}
+
+The report \code{Report\_on\_failing\_values.pdf} of release 1.0.0 lists parameter values where
+the floating-point computation fails: for very large $s$ (around $10^{16}$) or $m$ (from $10^3$ for
+$N = 8$) the determinant of $A$, which is 1, is computed as zero or negative. The integer
+generator does not have this problem: it never forms $A$, and the tests check $\det A = 1$ in
+exact arithmetic.
+
+%======================================================================
+\section{The floating-point generator of release 1.0.0}\label{sec:float}
+
+Release 1.0.0 had an experimental generator that applied $A(N,s,m)$ to a state vector on the unit
+torus in float64 arithmetic, with a dense $O(N^2)$ product per step, and output the first
+component. It is not MIXMAX and not a good random number generator, and it is kept as a documented
+negative result. With $(N,s,m) = (256,-1,1)$ and 100 million 64-bit outputs, its Dieharder run
+recorded 23 results: 14 failed, 1 was weak and 8 passed. There are two causes:
+\begin{enumerate}
+\item \emph{The low bits of every output are zero.} Each float $x \in [0,1)$ was written as the
+  64-bit integer $\lfloor x \cdot 2^{64} \rfloor$. A float64 has only 53 significant bits, and the
+  reduction modulo 1 after a dot product of size about $10^4$ loses more: in 5000 outputs, every
+  value ended in at least 18 zero bits.
+\item \emph{Rounding errors take over within a few steps.} The map is hyperbolic, so it amplifies
+  errors exponentially: a difference of one unit in the last place in one component of the seed
+  grows to 0.5 after 5 steps. The computed sequence follows the rounding errors, not the true orbit
+  on the torus.
+\end{enumerate}
+In addition, 100 million numbers were too few for the full Dieharder suite: the input file was
+rewound 120 times. Working on the rational sublattice $a_i/p$ in exact integer arithmetic, as
+MIXMAX does, removes both causes; \code{src/check\_float\_generator.py} reproduces them.
+
+%======================================================================
+\section{Conclusions}
+
+\textsf{mixmax-py} 2.0.0 implements the MIXMAX generator in exact integer arithmetic modulo
+$2^{61}-1$, from the papers~\cite{savvidy2015,savvidy2016}, for all nine parameter sets they give.
+Its update is checked against the matrix definition, and its period against exact computations:
+all nine characteristic polynomials are irreducible, and the periods reach $q$, $q/2$, $q/3$,
+$q/4$ or $q/64$, up to primes above the trial bound. Skipping ahead by any number of steps gives
+non-overlapping streams for parallel computations. The output, which leaves out component 0 of each
+state, passes TestU01 SmallCrush, Crush and BigCrush for all nine sets, and every p-value that
+TestU01 flagged was rechecked with other seeds and did not come back. Every WEAK Dieharder result
+passed when rerun with more samples, apart from \code{diehard\_sums} on \code{N96}, a test that
+Dieharder's authors mark as not to be used. Outputting all components of the state, by contrast,
+gives a lagged Fibonacci relation that Crush detects for small $N$.
+
+%======================================================================
+\section*{Software and data}
+\addcontentsline{toc}{section}{Software and data}
+The code, the tests and every report cited here are in the repository
+\url{https://github.com/mlliarm/mixmax-py}, archived on Zenodo~\cite{mixmaxpy}. The README
+explains how to build the Cython module, run the tests, write the output for the test suites and
+repeat the period checks.
+
+\section*{AI assistance}
+\addcontentsline{toc}{section}{AI assistance}
+The integer generator of version 2.0 (\code{src/integer\_code/}), its tests and the TestU01 runner
+were written by Claude (Anthropic) from the papers~\cite{savvidy2015,savvidy2016}, under the
+author's direction; the author reviewed them and decided the design choices. This report and the
+README for 2.0 were written with the help of Claude and reviewed by the author. The first version
+of the generator output all $N$ components of the state; it was changed to leave out component 0
+after TestU01 Crush found the failures described in \S\ref{sec:first}.
+
+\section*{Acknowledgements}
+\addcontentsline{toc}{section}{Acknowledgements}
+To my friend rembesques.
+
+%======================================================================
+\begin{thebibliography}{99}
+\addcontentsline{toc}{section}{References}
+
+\bibitem{savvidy1991}
+G.~K. Savvidy and N.~G. Ter-Arutyunyan-Savvidy,
+On the Monte Carlo simulation of physical systems,
+\emph{Journal of Computational Physics} \textbf{97} (1991) 566--572,
+\href{https://doi.org/10.1016/0021-9991(91)90015-D}{doi:10.1016/0021-9991(91)90015-D}.
+
+\bibitem{savvidy2015}
+K.~G. Savvidy,
+The MIXMAX random number generator,
+\emph{Computer Physics Communications} \textbf{196} (2015) 161--165,
+\href{https://doi.org/10.1016/j.cpc.2015.06.003}{doi:10.1016/j.cpc.2015.06.003},
+\href{https://arxiv.org/abs/1403.5355}{arXiv:1403.5355}.
+
+\bibitem{savvidy2016}
+K.~Savvidy and G.~Savvidy,
+Spectrum and entropy of C-systems MIXMAX random number generator,
+\emph{Chaos, Solitons \& Fractals} \textbf{91} (2016) 33--38,
+\href{https://doi.org/10.1016/j.chaos.2016.05.003}{doi:10.1016/j.chaos.2016.05.003},
+\href{https://arxiv.org/abs/1510.06274}{arXiv:1510.06274}.
+
+\bibitem{lecuyer2007}
+P.~L'Ecuyer and R.~Simard,
+TestU01: A C library for empirical testing of random number generators,
+\emph{ACM Transactions on Mathematical Software} \textbf{33} (4) (2007) 22,
+\href{https://doi.org/10.1145/1268776.1268777}{doi:10.1145/1268776.1268777}.
+
+\bibitem{dieharder}
+R.~G. Brown, D.~Eddelbuettel and D.~Bauer,
+Dieharder: A random number test suite, version 3.31.1,
+\url{https://webhome.phy.duke.edu/~rgb/General/dieharder.php}.
+
+\bibitem{massey1969}
+J.~L. Massey,
+Shift-register synthesis and BCH decoding,
+\emph{IEEE Transactions on Information Theory} \textbf{15} (1) (1969) 122--127,
+\href{https://doi.org/10.1109/TIT.1969.1054260}{doi:10.1109/TIT.1969.1054260}.
+
+\bibitem{rabin1980}
+M.~O. Rabin,
+Probabilistic algorithms in finite fields,
+\emph{SIAM Journal on Computing} \textbf{9} (2) (1980) 273--280,
+\href{https://doi.org/10.1137/0209024}{doi:10.1137/0209024}.
+
+\bibitem{baillie1980}
+R.~Baillie and S.~S. Wagstaff, Jr.,
+Lucas pseudoprimes,
+\emph{Mathematics of Computation} \textbf{35} (1980) 1391--1417,
+\href{https://doi.org/10.1090/S0025-5718-1980-0583518-6}{doi:10.1090/S0025-5718-1980-0583518-6}.
+
+\bibitem{pocklington1914}
+H.~C. Pocklington,
+The determination of the prime or composite nature of large numbers by Fermat's theorem,
+\emph{Proceedings of the Cambridge Philosophical Society} \textbf{18} (1914--1916) 29--30.
+
+\bibitem{matsumoto1998}
+M.~Matsumoto and T.~Nishimura,
+Mersenne twister: a 623-dimensionally equidistributed uniform pseudo-random number generator,
+\emph{ACM Transactions on Modeling and Computer Simulation} \textbf{8} (1) (1998) 3--30,
+\href{https://doi.org/10.1145/272991.272995}{doi:10.1145/272991.272995}.
+
+\bibitem{mixmaxpy}
+M.~Liarmakopoulos,
+mixmax-py: The MIXMAX random number generator in exact integer arithmetic, and the spectral
+analysis of its C-system matrices $A(N,s,m)$, version 2.0.0, Zenodo (2026),
+\href{https://doi.org/10.5281/zenodo.25440952}{doi:10.5281/zenodo.25440952}.
+
+\end{thebibliography}
+
+\end{document}

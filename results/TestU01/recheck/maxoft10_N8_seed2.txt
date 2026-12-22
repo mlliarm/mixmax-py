@@ -1,0 +1,53 @@
+***********************************************************
+HOST = galois, Linux
+
+MIXMAX N8 seed 2
+
+
+sknuth_MaxOft test:
+-----------------------------------------------
+   N =  5,  n = 10000000,  r =  0,   d = 100000,   t = 10
+
+      Number of categories = 100000
+      Expected number per category  = 100.00
+
+
+-----------------------------------------------
+Test results for chi2 with 99999 degrees of freedom:
+
+Kolmogorov-Smirnov+ statistic = D+    :    0.18
+p-value of test                       :    0.66
+
+Kolmogorov-Smirnov- statistic = D-    :    0.20
+p-value of test                       :    0.57
+
+Anderson-Darling statistic = A2       :    0.28
+p-value of test                       :    0.95
+
+Test on the sum of all N observations
+Number of degrees of freedom          : 499995
+Chi-square statistic                  : 5.00e+5
+p-value of test                       :    0.49
+
+
+-----------------------------------------------
+Test results for Anderson-Darling:
+
+Kolmogorov-Smirnov+ statistic = D+    :    0.36
+p-value of test                       :    0.23
+
+Kolmogorov-Smirnov- statistic = D-    :   0.021
+p-value of test                       :    0.98
+
+Anderson-Darling statistic = A2       :    1.07
+p-value of test                       :    0.32
+
+
+-----------------------------------------------
+CPU time used                    :  00:00:10.58
+
+Generator state:
+
+
+
+

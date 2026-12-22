@@ -1,0 +1,55 @@
+# diehard_sums check, 2026-12-21
+#
+# dieharder -l lists diehard_sums (-d 14) as "Do Not Use". In the run on N96 (dieharder_N96_seed1.txt)
+# it was WEAK at 100 psamples, and -Y 1 raised the psamples until it was FAILED at 1100.
+# Below: the same test with 1100 psamples on two built-in generators of dieharder, and on N96
+# with seeds 2 to 5 at the default 100 psamples.
+# The built-in generators were not run with the seeds given by -S: the Seed column shows the seed
+# that dieharder used. Repeated runs therefore give other p-values; in an earlier run of the same
+# commands, AES_OFB gave one FAILED and two WEAK, and mt19937 three FAILED.
+#
+# dieharder version: version 3.31.1
+
+  -d 14  	                       Diehard Sums Test	Do Not Use
+
+$ dieharder -g 13 -S 1 -d 14 -p 1100
+   rng_name    |rands/second|   Seed   |
+        mt19937|  1.47e+08  |1406635063|
+        diehard_sums|   0|       100|    1100|0.00000000|  FAILED  
+
+$ dieharder -g 13 -S 2 -d 14 -p 1100
+   rng_name    |rands/second|   Seed   |
+        mt19937|  1.48e+08  |3538869237|
+        diehard_sums|   0|       100|    1100|0.00000000|  FAILED  
+
+$ dieharder -g 13 -S 3 -d 14 -p 1100
+   rng_name    |rands/second|   Seed   |
+        mt19937|  1.49e+08  |3227322798|
+        diehard_sums|   0|       100|    1100|0.00000001|  FAILED  
+
+$ dieharder -g 205 -S 1 -d 14 -p 1100
+   rng_name    |rands/second|   Seed   |
+        AES_OFB|  6.87e+07  |3271572678|
+        diehard_sums|   0|       100|    1100|0.00002120|   WEAK   
+
+$ dieharder -g 205 -S 2 -d 14 -p 1100
+   rng_name    |rands/second|   Seed   |
+        AES_OFB|  6.22e+07  |3177653405|
+        diehard_sums|   0|       100|    1100|0.00001945|   WEAK   
+
+$ dieharder -g 205 -S 3 -d 14 -p 1100
+   rng_name    |rands/second|   Seed   |
+        AES_OFB|  6.22e+07  |1635630445|
+        diehard_sums|   0|       100|    1100|0.00003333|   WEAK   
+
+$ python3 -m integer_code.stream N96 2 | dieharder -g 200 -d 14
+        diehard_sums|   0|       100|     100|0.05893723|  PASSED  
+
+$ python3 -m integer_code.stream N96 3 | dieharder -g 200 -d 14
+        diehard_sums|   0|       100|     100|0.52233670|  PASSED  
+
+$ python3 -m integer_code.stream N96 4 | dieharder -g 200 -d 14
+        diehard_sums|   0|       100|     100|0.02436305|  PASSED  
+
+$ python3 -m integer_code.stream N96 5 | dieharder -g 200 -d 14
+        diehard_sums|   0|       100|     100|0.02455801|  PASSED  

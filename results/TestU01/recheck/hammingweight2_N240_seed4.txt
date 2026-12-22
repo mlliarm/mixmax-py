@@ -1,0 +1,35 @@
+***********************************************************
+HOST = galois, Linux
+
+MIXMAX N240 seed 4
+
+
+sstring_HammingWeight2 test:
+-----------------------------------------------
+   N = 10,  n = 1000000000,  r =  0,   s = 3,   L = 1000000
+
+
+-----------------------------------------------
+
+Kolmogorov-Smirnov+ statistic = D+    :    0.23
+p-value of test                       :    0.31
+
+Kolmogorov-Smirnov- statistic = D-    :   0.053
+p-value of test                       :    0.92
+
+Anderson-Darling statistic = A2       :    0.77
+p-value of test                       :    0.50
+
+Test on the sum of all N observations
+Number of degrees of freedom          : 10000
+Chi-square statistic                  : 9851.07
+p-value of test                       :    0.85
+
+-----------------------------------------------
+CPU time used                    :  00:00:48.85
+
+Generator state:
+
+
+
+
