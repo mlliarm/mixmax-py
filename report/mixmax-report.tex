@@ -342,7 +342,7 @@ combination. $A^S$ is never formed. Each step gives $N-1$ outputs, so on a new g
 \end{tabular}
 \end{table}
 
-This gives non-overlapping streams for parallel This gives non-overlapping streams for parallel computations: stream $k$ starts with a skip of
+This gives non-overlapping streams for parallel computations: stream $k$ starts with a skip of
 $k \cdot 2^{200}$ steps. Streams of up to $2^{200}$ steps each do not overlap as long as the
 number of streams times $2^{200}$ stays below the period. For \code{N240} the period is proved to
 exceed $10^{292}$ (Table~\ref{tab:period}), which allows more than $2^{700}$ streams.
