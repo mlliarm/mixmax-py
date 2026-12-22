@@ -3,7 +3,7 @@ message: "If you use this software, please cite it as below."
 type: software
 title: "mixmax-py: The MIXMAX random number generator in exact integer arithmetic, and the spectral analysis of its C-system matrices A(N,s,m)"
 version: 2.0.0
-date-released: "2026-12-20"
+date-released: "2026-12-22"
 doi: 10.5281/zenodo.25440952
 identifiers:
   - type: doi
