@@ -5,8 +5,8 @@ The MIXMAX pseudorandom number generator in exact integer arithmetic modulo $2^{
 Python and Cython, written from the papers [1, 7]; and the construction and spectral analysis of
 the MIXMAX C-system matrices $A(N,s,m)$.
 
-> **Status:** version 2.0, with the integer generator, is in development. Release 1.0.0, archived
-> on Zenodo, has only the matrices, their spectra and an experimental floating-point generator.
+> **Status:** release 2.0.0 adds MIXMAX in exact integer arithmetic. Release 1.0.0 has only the
+> matrices, their spectra and an experimental floating-point generator.
 
 ## Contents
 * **A report on version 2.0** ([`report/mixmax-report.pdf`](report/mixmax-report.pdf)): the
