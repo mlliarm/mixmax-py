@@ -182,6 +182,8 @@ def test_irreducibility_against_brute_force(p):
 
 
 def test_prove_prime():
+    # above 3.3e24 the proof factors n - 1 with sympy; without it prove_prime returns None
+    pytest.importorskip("sympy")
     assert prove_prime(2 ** 61 - 1) is True
     assert prove_prime(2 ** 89 - 1) is True
     assert prove_prime(2 ** 127 - 1) is True
