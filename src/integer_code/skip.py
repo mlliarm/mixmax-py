@@ -21,7 +21,7 @@
 ###########################################################################################
 
 """
-Skipping ahead in the MIXMAX sequence, from [1] eqs. 5, 6 and 15 (see mixmax_int.py for
+Skipping ahead in the MIXMAX sequence, from [1] eqs. 5, 6 and 12 (see mixmax_int.py for
 the references).
 
 The characteristic polynomial P(x) of A satisfies P(A) = 0 (Cayley-Hamilton), so for any
@@ -31,7 +31,7 @@ number of steps S >= 0
 
 and therefore
 
-    a(t + S) = A^S a(t) = sum_i e_i A^i a(t) = sum_i e_i a(t + i)               ([1] eq. 15).
+    a(t + S) = A^S a(t) = sum_i e_i A^i a(t) = sum_i e_i a(t + i)               ([1] eq. 12).
 
 Computing E(x) by exponentiation modulo P(x) costs O(N^2 log S) operations; applying it
 costs O(N^2): the N states a(t), ..., a(t + N - 1) by the O(N) multiplication, and their

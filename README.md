@@ -46,17 +46,19 @@ A(N,s,m) = \begin{pmatrix}
 \end{pmatrix}.
 $$
 
-Its determinant is 1. The product $A\thinspace a$ costs $O(N)$ operations instead of $O(N^2)$: subtracting
-row $i-1$ from row $i$ leaves $m$ times the partial sum $b_{i-1} = a_1 + \dots + a_{i-1}$ plus $a_i$,
-so (counting indices from 0)
+Its determinant is 1. The product $A\thinspace a$ costs $O(N)$ operations instead of $O(N^2)$. As in
+the papers, the components of $a$ are numbered $a_1, \dots, a_N$. With the partial sums of [7]
+eq. 8, $b_1 = 0$ and $b_i = b_{i-1} + a_i$, that is $b_i = a_2 + \dots + a_i$, subtracting row
+$i-1$ from row $i$ leaves $m\thinspace b_{i-1} + a_i$, so
 
 $$
-a'_0 = \sum_{j=0}^{N-1} a_j, \qquad
-a'_i = a'_{i-1} + m\thinspace  b_{i-1} + a_i \quad (i = 1, \dots, N-1), \qquad
-a'_2 \leftarrow a'_2 + s\thinspace  a_1,
+a'_1 = a_1 + b_N, \qquad
+a'_i = a'_{i-1} + m\thinspace  b_{i-1} + a_i \quad (i = 2, \dots, N), \qquad
+a'_3 \leftarrow a'_3 + s\thinspace  a_2,
 $$
 
-all modulo $p$. For $m = 1$ these are eqs. 11–12 of [7]. Eq. 12 of [7] is printed as
+all modulo $p$, with the last assignment made after the others. For $m = 1$,
+$`m\thinspace b_{i-1} + a_i = b_i`$, and these are eqs. 8–9 of [7]. Eq. 9 of [7] is printed as
 $`a'_i \leftarrow a_{i-1} + b_i`$; read literally it does not give the matrix of eq. 2, and it must
 be read as $`a'_i \leftarrow a'_{i-1} + b_i`$.
 
@@ -80,23 +82,24 @@ entropy $h$ and the period $q = (p^N - 1)/(p - 1)$ are the values given in the p
 | `N256` | 256 | $-1$ | 1 | 164.5 | 4682 | [1] Table 1 |
 | `N256-large-s` | 256 | 487013230256099064 | 1 | 193.6 | 4682 | [1] Table 1 |
 
-[1] describes $N = 240$ as the best of the three-parameter family. `N256` is the original MIXMAX,
+[1] describes $N = 240$ as the best of the three-parameter family. The set `N256` is the original MIXMAX,
 and the parameters used by the floating-point generator of release 1.0.0. The papers call $q$ the
 period; [Period](#period) checks how much of it each set reaches.
 
 ### Choices of this implementation
 The papers define the matrix, the modulus and the recursion, but not how to seed the state or which
-numbers to output. These choices are ours:
+numbers to output. These choices were made for this implementation (see [AI assistance](#ai-assistance)):
 
 * **Seeding:** an integer seed is expanded to $N$ state components with SHA-256. A state vector of
   $N$ integers, not all zero modulo $p$, can also be given directly.
 * **First output:** the state is multiplied by $A$ once before the first output, so the seed itself
   is never output.
-* **Outputs:** each step outputs components $1, \dots, N-1$ of the new state vector, in order;
-  component 0 is not output. Rows 0 and 1 of $A$ differ only in column 1, so $`a'_1 = a'_0 + a_1`$:
-  if $`a'_0`$ were output too, the output would satisfy $x_t = x_{t-1} + x_{t-N}$, the relation of a
+* **Outputs:** each step outputs components $2, \dots, N$ of the new state vector, in order;
+  component 1 is not output. Rows 1 and 2 of $A$ differ only in column 2, so $`a'_2 = a'_1 + a_2`$:
+  if $`a'_1`$ were output too, the output would satisfy $x_t = x_{t-1} + x_{t-N}$, the relation of a
   lagged Fibonacci generator with lags 1 and $N$. Our first version did output all $N$ components,
-  and TestU01 Crush caught it (see below).
+  and TestU01 Crush caught it (see below). The code numbers the state from 0, as Python lists do:
+  component $i$ here is `a[i-1]` there, and the output is `a[1]`, …, `a[N-1]`.
 * **Formats:** `next_int()` gives the 61-bit component $a_i \in [0, p-1]$; `next_float()` gives its
   53 most significant bits as a double in $[0, 1)$, $\lfloor a_i / 2^8 \rfloor \cdot 2^{-53}$, which
   is exact and never rounds up to 1; `next_uint32()` gives the 32 most significant bits,
@@ -109,14 +112,14 @@ definitions in the papers, with exact integer arithmetic:
 * the $O(N)$ update equals the dense product $A\thinspace a \bmod p$ for every parameter set of the papers
   and 180 other cases, including unit vectors and the largest values $a_i = p - 1$;
 * $\det A(N,s,m) = 1$;
-* the characteristic polynomial given by the recursion of [7] eqs. 13–14 equals
+* the characteristic polynomial given by the recursion of [7] eqs. 10–11 equals
   $\det(xI - A(N,s))$, for $N$ from 4 to 15;
 * the Cython and the pure Python versions give identical sequences;
 * the output has no relation $x_t = x_{t-1} + x_{t-L}$ for lags $L$ near $N$;
 * the matrix agrees with the floating-point construction in `src/python_code/`;
 * the period checks below: for small primes $p$, the irreducibility test agrees with a search
   for divisors and the computed period equals the period found by iterating the recursion; the
-  characteristic polynomial agrees with [7] eqs. 13–14 up to $N = 256$ and with
+  characteristic polynomial agrees with [7] eqs. 10–11 up to $N = 256$ and with
   $\det(xI - A)$ for $m \neq 1$; and the results agree with the rows of [7] Table 1 that use
   $A(N, s)$ (see below);
 * skipping $S$ steps equals $S$ iterations, the dense matrix power $A^S \bmod p$, and the sum of
@@ -151,9 +154,9 @@ All nine characteristic polynomials are irreducible. The results:
 | `N256` | 4682.52 | 1 | |
 | `N256-large-s` | 4682.52 | 1 | |
 
-$q$ is not fully factored for any set, so each value in the third column is proved only up to
-primes not found: $q$ / period is the number given, or that number times a product of primes
-above the trial bound (at least $5 \cdot 10^6$). By the argument of [7] after eq. 7, the chance of
+The maximal period $q$ is not fully factored for any set, so each value in the third column is
+proved only up to primes not found: $q$ / period is the number given, or that number times a
+product of primes above the trial bound (at least $5 \cdot 10^6$). By the argument of [7] after eq. 7, the chance of
 this is of order one over the bound. Two cases are at the limits of the method:
 
 * for `N8`, $q$ is factored except for one prime factor of 235 bits that passes the Baillie–PSW
@@ -165,7 +168,7 @@ So the period of `N8`, `N96`, `N120` and `N240` is at most $q/4$, $q/3$, $q/64$ 
 [1] gives $q$. These reductions remove at most two of the digits of $q$. The same code gives the
 values of $q$ / period in [7] Table 1 for the seven rows with $N \le 256$ that use $A(N, s)$ (4, 32,
 4, 4, 8, 2 and 1 for $N = 10$, 16, 40, 44, 64, 88 and 256). The full output is in
-`results/period/period_report.txt`. The eighth row, $N = 60$ with $s = 4$, uses a doubly special
+`results/period/period_report.txt`. The remaining row, the fifth of the table, $N = 60$ with $s = 4$, uses a doubly special
 matrix with $a_{32} = a_{54} = 3 + s$ ([7] Table 1), which the code does not build. That matrix was
 checked with PARI/GP version 2.15.2 [8], with the scripts in `results/period/pari/` (output in
 `results/period/pari_N60_report.txt`): its characteristic polynomial is irreducible modulo $p$, as
@@ -174,8 +177,8 @@ that PARI/GP did not factor in ten minutes ([7] reports $q$ fully factored for t
 added to $a_{32}$ alone, the characteristic polynomial for $N = 60$ and $s = 4$ is reducible.
 
 ### Skipping ahead
-`rng.skip(S)` advances the state by $S$ steps, with the same effect as $S$ calls to
-`rng.iterate()`, without computing the steps in between ([7] eqs. 5, 6 and 15). By the
+The method `rng.skip(S)` advances the state by $S$ steps, with the same effect as $S$ calls to
+`rng.iterate()`, without computing the steps in between ([7] eqs. 5, 6 and 12). By the
 Cayley–Hamilton theorem $A^S = E(A)$, with $E(x) = x^S \bmod P(x)$ of degree below $N$, so
 
 $$a(t+S) = A^S a(t) = \sum_{i=0}^{N-1} e_i\thinspace a(t+i).$$
@@ -264,12 +267,12 @@ and 8 p-values above 0.99 where 3.4 are expected; MIXMAX does not differ signifi
 excess comes from Dieharder's p-values, not from the generator. The baseline runs are in
 `results/Dieharder/baseline/`.
 
-**Why component 0 is not output.** The first version output all $N$ components. All nine parameter
+**Why component 1 is not output.** The first version output all $N$ components. All nine parameter
 sets passed SmallCrush. In Crush, which was run on the first six sets, $N = 8$ failed 15 of the 144
 statistics (among them the Gap test, with $\chi^2 = 18267$ for 106 degrees of freedom) and $N = 17$
 failed 3, while $N = 40$, 60, 96 and 120 passed all of them. The cause is the relation
 $x_t = x_{t-1} + x_{t-N}$ described above, which the Gap test detects when the lag $N$ is small.
-Run on its own, the same Gap test on $N = 8$ gives $\chi^2 = 18283$ with component 0 in the output
+Run on its own, the same Gap test on $N = 8$ gives $\chi^2 = 18283$ with component 1 in the output
 and $\chi^2 = 125$ ($p = 0.10$) without it. The results of the first version are kept in
 `results/TestU01/all-components/`.
 
@@ -303,9 +306,9 @@ python3 -m integer_code.stream N240 1 | dieharder -g 200 -a -Y 1
 python3 -m integer_code.stream N240 1 | ../results/scripts/testu01_stdin smallcrush "MIXMAX N240"
 ```
 
-`results/scripts/compile_testu01_stdin.sh` builds `testu01_stdin` against TestU01 installed in
-`~/TestU01` (`results/scripts/prepare_install_build_TestU01.sh` installs it there), and
-`results/scripts/run_integer_mixmax_tests.sh` runs Crush, BigCrush and Dieharder. `testu01_stdin`
+The script `results/scripts/compile_testu01_stdin.sh` builds `testu01_stdin` against TestU01
+installed in `~/TestU01` (`results/scripts/prepare_install_build_TestU01.sh` installs it there), and
+`results/scripts/run_integer_mixmax_tests.sh` runs Crush, BigCrush and Dieharder. The runner `testu01_stdin`
 also runs single tests of Crush (`maxoft10`, `weightdistrib8`) and of BigCrush (`collisionover2`,
 `collisionover14`, `gap128`, `savir2`, `randomwalk50`, `hammingweight2`) with the parameters the battery
 uses, to recheck a suspect p-value with other seeds.
@@ -360,7 +363,7 @@ python3 results_and_plots.py 128 1 1     # N s m
 
 The Cython version saves the plot as `N_s_m.png` and writes the eigenvalues, entropy, condition
 numbers and determinants to `runinfo_N_s_m.txt`, `real_parts_N_s_m.txt` and `imag_parts_N_s_m.txt`.
-The Python version shows the plot and prints the results. `src/cython_code/run_tests.py` runs a
+The Python version shows the plot and prints the results. The script `src/cython_code/run_tests.py` runs a
 series of large values of $s$ for $N = 512$.
 
 ## The floating-point generator of release 1.0.0
@@ -370,7 +373,7 @@ good random number generator**; use the integer generator above instead.
 
 With $(N, s, m) = (256, -1, 1)$ and 100 million 64-bit outputs, its Dieharder run recorded 23
 results: 14 failed, 1 was weak and 8 passed ([details](results/Dieharder/Dieharder_results.md)).
-`src/check_float_generator.py` shows two causes:
+The script `src/check_float_generator.py` shows two causes:
 
 1. **The low bits of every output are zero.** Each float $x \in [0, 1)$ is written as the 64-bit
    integer $\lfloor x \cdot 2^{64} \rfloor$. A float64 has only 53 significant bits, and the
@@ -405,6 +408,7 @@ See [`CITATION.cff`](CITATION.cff), or use "Cite this repository" on GitHub.
 The project is archived on Zenodo:
 - all versions (resolves to the latest): [10.5281/zenodo.25440952](https://doi.org/10.5281/zenodo.25440952)
 - version 1.0.0: [10.5281/zenodo.25440953](https://doi.org/10.5281/zenodo.25440953)
+- version 2.0.0: [10.5281/zenodo.25627307](https://doi.org/10.5281/zenodo.25627307)
 
 ## License
 The code is licensed under the GNU General Public License v3.0 or later
@@ -415,16 +419,31 @@ The code is licensed under the GNU General Public License v3.0 or later
 (CC BY 4.0, see [`LICENSE-CC-BY-4.0`](LICENSE-CC-BY-4.0)).
 
 ## AI assistance
-The 2026 material for release 1.0.0 (the diagnostic script `check_float_generator.py`, the
-fixes to the Cython build, the fixed seed, and this README, CITATION.cff and the notes on the
-Dieharder results) was prepared with the help of Claude (Anthropic) and reviewed by the author.
+The original code, written by the author alone in 2020, constructs the matrices $A(N,s)$ and
+$A(N,s,m)$ and computes their spectra in Python and Cython (`src/python_code/`, `src/cython_code/`);
+the eigenvalue plots in `images/` and the report on failing values come from it. The
+floating-point generator `src/mixmax.py` and the code that writes its output (`src/main.py`,
+`src/utils/save_data.py`) were written in July 2025 with the help of AI; the commits of that month
+record GitHub Copilot. In October 2025 Claude (Anthropic) helped with the refactoring and the
+docstrings of the Python code, the functions that write the output for Dieharder, and the scripts in
+`results/scripts/` that build TestU01 and run Dieharder (`prepare_install_build_TestU01.sh`,
+`compile_TestU01.sh`, `test_mixmax_smallcrush.c`, `run_dieharder.sh`); the author ran the first
+Dieharder tests and wrote `results/Dieharder/Dieharder_results.md`. The 2026 additions to release 1.0.0 (the diagnostic script
+`check_float_generator.py`, the fixes to the Cython build and the fixed seed) were written by Claude
+(Anthropic) at the author's request; the README of release 1.0.0, CITATION.cff and the notes on the
+Dieharder results were written with the help of Claude and reviewed by the author.
 
-The integer generator of version 2.0 (`src/integer_code/`), its tests (`tests/`) and the TestU01
-runner were written by Claude (Anthropic) from the papers [1, 7], under the author's direction; the
-author reviewed them and decided the design choices. The README for 2.0 and the report
-`report/mixmax-report.pdf` were written with the help of Claude and reviewed by the author. The first version of the generator output all $N$
-components of the state vector; it was changed to leave out component 0 after TestU01 Crush found
-the failures described in [Statistical tests](#statistical-tests).
+The integer generator of version 2.0 (`src/integer_code/`), its tests (`tests/`), the period
+checks, the skipping, the TestU01 runner and the PARI/GP scripts (`results/period/pari/`) were
+written by Claude from the papers [1, 7], at the author's request and under the
+author's direction. The author decided what to build and how to check it: the papers as the only
+source, the features, the statistical tests and their rechecks, leaving out component 1 of the
+output, and the PARI/GP check of the row $N = 60$ of [7] Table 1. The implementation choices (see
+[Choices of this implementation](#choices-of-this-implementation)) and the algorithms of the period
+checks were proposed and made by Claude. The author reviewed the results, this README and the
+report `report/mixmax-report.pdf`, which were written with the help of Claude. The first version of
+the generator output all $N$ components of the state vector; it was changed to leave out component 1
+after TestU01 Crush found the failures described in [Statistical tests](#statistical-tests).
 
 ## Thanks
 To my friend rembesques.
@@ -437,5 +456,5 @@ generator, Chaos, Solitons & Fractals (2016), [(DOI)](https://doi.org/10.1016/j.
 - [4] [How to Test with TestU01](https://www.pcg-random.org/posts/how-to-test-with-testu01.html)
 - [5] [TestU01 docs](https://simul.iro.umontreal.ca/testu01/tu01.html)
 - [6] [Dieharder test suite](https://webhome.phy.duke.edu/~rgb/General/dieharder.php)
-- [7] Konstantin Savvidy, The MIXMAX random number generator, Computer Physics Communications (2015), [(DOI)](https://doi.org/10.1016/j.cpc.2015.06.003), [(arxiv)](https://arxiv.org/abs/1403.5355).
+- [7] Konstantin Savvidy, The MIXMAX random number generator, Computer Physics Communications (2015), [(DOI)](https://doi.org/10.1016/j.cpc.2015.06.003), [(arxiv)](https://arxiv.org/abs/1403.5355). Equation numbers in this README follow the journal version; the arXiv version numbers eqs. 8–12 as 11–15.
 - [8] The PARI Group, PARI/GP version 2.15.2, Univ. Bordeaux, 2022, [http://pari.math.u-bordeaux.fr/](http://pari.math.u-bordeaux.fr/).

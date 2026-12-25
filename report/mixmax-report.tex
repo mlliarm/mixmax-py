@@ -38,7 +38,8 @@
 \large Implementation, period and statistical tests}
 \author{Michail Liarmakopoulos}
 \date{Report accompanying \textsf{mixmax-py} 2.0.0, December 2026\thanks{Software and all results:
-\url{https://github.com/mlliarm/mixmax-py}, archived on Zenodo, \href{https://doi.org/10.5281/zenodo.25440952}{doi:10.5281/zenodo.25440952}.
+\url{https://github.com/mlliarm/mixmax-py}, archived on Zenodo, \href{https://doi.org/10.5281/zenodo.25440952}{doi:10.5281/zenodo.25440952}
+(all versions), \href{https://doi.org/10.5281/zenodo.25627307}{doi:10.5281/zenodo.25627307} (version 2.0.0).
 This report is licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0);
 the code is licensed under the GNU General Public License v3.0 or later.}}
 
@@ -114,17 +115,19 @@ A(N,s,m) = \begin{pmatrix}
 Its determinant is 1, so the map is an automorphism of the torus and of the lattice.
 
 \subsection{The update in \texorpdfstring{$O(N)$}{O(N)} operations}
-The product $A\,a$ costs $O(N)$ operations instead of $O(N^2)$. Subtracting row $i-1$ of
-\eqref{eq:matrix} from row $i$ leaves $m$ times the partial sum $b_{i-1} = a_1 + \dots + a_{i-1}$
-plus $a_i$, so, counting indices from 0,
+The product $A\,a$ costs $O(N)$ operations instead of $O(N^2)$. As in the papers, the components
+of $a$ are numbered $a_1, \dots, a_N$. With the partial sums of \cite[eq.~8]{savvidy2015},
+$b_1 = 0$ and $b_i = b_{i-1} + a_i$, that is $b_i = a_2 + \dots + a_i$, subtracting row $i-1$ of
+\eqref{eq:matrix} from row $i$ leaves $m\, b_{i-1} + a_i$, so
 \begin{equation}\label{eq:update}
-a'_0 = \sum_{j=0}^{N-1} a_j, \qquad
-a'_i = a'_{i-1} + m\, b_{i-1} + a_i \quad (i = 1, \dots, N-1), \qquad
-a'_2 \leftarrow a'_2 + s\, a_1,
+a'_1 = a_1 + b_N, \qquad
+a'_i = a'_{i-1} + m\, b_{i-1} + a_i \quad (i = 2, \dots, N), \qquad
+a'_3 \leftarrow a'_3 + s\, a_2,
 \end{equation}
-all modulo $p$. For $m = 1$ these are eqs.~11--12 of \cite{savvidy2015}. Eq.~12 there is printed
-as $a'_i \leftarrow a_{i-1} + b_i$; read literally it does not give the matrix of eq.~2 of the
-same paper, and it must be read as $a'_i \leftarrow a'_{i-1} + b_i$.
+all modulo $p$, with the last assignment made after the others. For $m = 1$, $m\, b_{i-1} + a_i =
+b_i$, and these are eqs.~8--9 of \cite{savvidy2015}. Eq.~9 there is printed as
+$a'_i \leftarrow a_{i-1} + b_i$; read literally it does not give the matrix of eq.~2 of the same
+paper, and it must be read as $a'_i \leftarrow a'_{i-1} + b_i$.
 
 \subsection{Arithmetic modulo \texorpdfstring{$2^{61}-1$}{2\^{}61-1}}
 Because $p = 2^{61}-1$ is a Mersenne prime, $2^{61} \equiv 1 \pmod p$, and a number is reduced
@@ -167,7 +170,7 @@ Name & $N$ & $s$ & $m$ & Entropy $h$ & $\log_{10} q$ & Source \\
 \section{Choices of this implementation}\label{sec:choices}
 
 The papers define the matrix, the modulus and the recursion, but not how to seed the state or
-which numbers to output. These choices are ours.
+which numbers to output. These choices were made for this implementation (see AI assistance).
 
 \paragraph{Seeding.} An integer seed is expanded to the $N$ components of the state with SHA-256.
 A state vector of $N$ integers, not all zero modulo $p$, can also be given directly.
@@ -175,19 +178,20 @@ A state vector of $N$ integers, not all zero modulo $p$, can also be given direc
 \paragraph{First output.} The state is multiplied by $A$ once before the first output, so the seed
 itself is never output.
 
-\paragraph{Output.} Each step outputs components $1, \dots, N-1$ of the new state, in order;
-component 0 is not output. The reason is in the first two rows of $A$, which differ only in
-column 1: by \eqref{eq:update}, $a'_1 = a'_0 + a_1$. If component 0 were output too, the output
-sequence $x_t$ would be $a'_0, a'_1, \dots, a'_{N-1}$ for each step, and the relation would read
+\paragraph{Output.} Each step outputs components $2, \dots, N$ of the new state, in order;
+component 1 is not output. The reason is in the first two rows of $A$, which differ only in
+column 2: by \eqref{eq:update}, $a'_2 = a'_1 + a_2$. If component 1 were output too, the output
+sequence $x_t$ would be $a'_1, a'_2, \dots, a'_N$ for each step, and the relation would read
 \begin{equation}\label{eq:fibonacci}
 x_t = x_{t-1} + x_{t-N},
 \end{equation}
-since $a'_0$ is the previous output and $a_1$ the output $N$ places earlier. This is the relation
+since $a'_1$ is the previous output and $a_2$ the output $N$ places earlier. This is the relation
 of a lagged Fibonacci generator with lags 1 and $N$, and statistical tests detect it when $N$ is
 small. Our first version did output all $N$ components, and TestU01 Crush found the failures
-described in \S\ref{sec:first}. Leaving out component 0 removes the relation; the tests of
+described in \S\ref{sec:first}. Leaving out component 1 removes the relation; the tests of
 \S\ref{sec:checks} check that the output has no relation $x_t = x_{t-1} + x_{t-L}$ for lags $L$
-near $N$.
+near $N$. The code numbers the state from 0, as Python lists do: component $i$ here is
+\code{a[i-1]} there, and the output is \code{a[1]}, \dots, \code{a[N-1]}.
 
 \paragraph{Formats.} \code{next\_int()} gives the 61-bit component $a_i \in [0, p-1]$;
 \code{next\_float()} gives its 53 most significant bits as a double in $[0,1)$,
@@ -205,14 +209,14 @@ definitions in the papers, with exact integer arithmetic:
   parameter set of the papers and 180 other cases, including unit vectors and the largest values
   $a_i = p-1$;
 \item $\det A(N,s,m) = 1$;
-\item the characteristic polynomial given by the recursion of \cite[eqs.~13--14]{savvidy2015}
+\item the characteristic polynomial given by the recursion of \cite[eqs.~10--11]{savvidy2015}
   equals $\det(xI - A(N,s))$ for $N$ from 4 to 15;
 \item the Cython and the pure Python versions give identical sequences;
 \item the output has no relation $x_t = x_{t-1} + x_{t-L}$ for lags $L$ near $N$;
 \item the integer matrix agrees with the floating-point construction of release 1.0.0;
 \item the period computation of \S\ref{sec:period}: for small primes $p$, the irreducibility test
   agrees with a search for divisors and the computed period equals the period found by iterating
-  the recursion; the characteristic polynomial agrees with \cite[eqs.~13--14]{savvidy2015} up to
+  the recursion; the characteristic polynomial agrees with \cite[eqs.~10--11]{savvidy2015} up to
   $N = 256$ and with $\det(xI-A)$ for $m \neq 1$; and the results agree with the rows of
   \cite[Table 1]{savvidy2015} that use the matrix~(\ref{eq:matrix}) (\S\ref{sec:period});
 \item skipping $S$ steps (\S\ref{sec:skip}) equals $S$ iterations, the dense matrix power
@@ -286,9 +290,9 @@ Name & $\log_{10} q$ & $q$/period & Where the period falls short of $q$ & $\log_
 \end{tabular}
 \end{table}
 
-$q$ is not fully factored for any set, so each value in the third column is proved only up to
-primes not found: $q$/period is the number given, or that number times a product of primes above
-the trial bound (at least $5 \cdot 10^6$). By the argument of \cite{savvidy2015} after eq.~7, the
+The maximal period $q$ is not fully factored for any set, so each value in the third column is
+proved only up to primes not found: $q$/period is the number given, or that number times a
+product of primes above the trial bound (at least $5 \cdot 10^6$). By the argument of \cite{savvidy2015} after eq.~7, the
 chance of this is of order one over the bound. The last column is proved unconditionally: it is
 the part of the period that was found exactly, times the trial bound for each unfactored cofactor
 $c$ with $x^{q/c} \neq 1$.
@@ -307,7 +311,7 @@ digits of $q$.
 As a check, the same code gives the values of $q$/period in \cite[Table 1]{savvidy2015} for the
 seven rows with $N \le 256$ that use the matrix~(\ref{eq:matrix}): 4, 32, 4, 4, 8, 2 and 1 for
 $N = 10$, 16, 40, 44, 64, 88 and 256. The full output is in
-\nolinkurl{results/period/period_report.txt}. The eighth row, $N = 60$ with $s = 4$, uses a doubly
+\nolinkurl{results/period/period_report.txt}. The remaining row, the fifth of the table, $N = 60$ with $s = 4$, uses a doubly
 special matrix with $a_{32} = a_{54} = 3 + s$ \cite[Table 1]{savvidy2015}, which the code does not
 build. That matrix was checked with PARI/GP version 2.15.2 \cite{pari}, with the scripts in
 \nolinkurl{results/period/pari/} (output in \nolinkurl{results/period/pari_N60_report.txt}): its characteristic
@@ -319,8 +323,8 @@ characteristic polynomial for $N = 60$ and $s = 4$ is reducible.
 %======================================================================
 \section{Skipping ahead}\label{sec:skip}
 
-\code{skip(S)} advances the state by $S$ steps without computing the steps in between, following
-\cite[eqs.~5, 6 and 15]{savvidy2015}. By the Cayley--Hamilton theorem $P(A) = 0$, so
+The method \code{skip(S)} advances the state by $S$ steps without computing the steps in between,
+following \cite[eqs.~5, 6 and 12]{savvidy2015}. By the Cayley--Hamilton theorem $P(A) = 0$, so
 $A^S = E(A)$ with
 \begin{equation}
 E(x) = x^S \bmod P(x) = e_0 + e_1 x + \dots + e_{N-1} x^{N-1},
@@ -331,7 +335,7 @@ a(t+S) = A^S a(t) = \sum_{i=0}^{N-1} e_i\, a(t+i).
 \end{equation}
 Computing $E$ by exponentiation modulo $P$ costs $O(N^2 \log S)$ operations. Applying it costs
 $O(N^2)$: the $N$ states $a(t), \dots, a(t+N-1)$ by the $O(N)$ update, and their linear
-combination. $A^S$ is never formed. Each step gives $N-1$ outputs, so on a new generator
+combination. The matrix $A^S$ is never formed. Each step gives $N-1$ outputs, so on a new generator
 \code{skip(S)} skips the first $S(N-1)$ numbers. Table~\ref{tab:skip} gives the time of one skip.
 
 \begin{table}[ht]
@@ -485,9 +489,9 @@ SmallCrush. Crush was run on the first six sets: \code{N8} failed 15 of the 144 
 them the Gap test with $\chi^2 = 18267$ for 106 degrees of freedom, and \code{N17} failed 3 (Gap
 twice and SumCollector), while \code{N40}, \code{N60}, \code{N96} and \code{N120} passed all of
 them. The cause is the relation \eqref{eq:fibonacci}, which the Gap test detects when the lag $N$
-is small. Run on its own, the same Gap test on \code{N8} gives $\chi^2 = 18283$ with component 0
+is small. Run on its own, the same Gap test on \code{N8} gives $\chi^2 = 18283$ with component 1
 in the output and $\chi^2 = 125$ ($p = 0.10$) without it. The output was changed to leave out
-component 0 (\S\ref{sec:choices}), and every result above is for the changed output. The reports
+component 1 (\S\ref{sec:choices}), and every result above is for the changed output. The reports
 of the first version are kept in \code{results/TestU01/all-components/}.
 
 %======================================================================
@@ -540,12 +544,12 @@ MIXMAX does, removes both causes; \code{src/check\_float\_generator.py} reproduc
 %======================================================================
 \section{Conclusions}
 
-\textsf{mixmax-py} 2.0.0 implements the MIXMAX generator in exact integer arithmetic modulo
-$2^{61}-1$, from the papers~\cite{savvidy2015,savvidy2016}, for all nine parameter sets they give.
+Release 2.0.0 of \textsf{mixmax-py} implements the MIXMAX generator in exact integer arithmetic
+modulo $2^{61}-1$, from the papers~\cite{savvidy2015,savvidy2016}, for all nine parameter sets they give.
 Its update is checked against the matrix definition, and its period against exact computations:
 all nine characteristic polynomials are irreducible, and the periods reach $q$, $q/2$, $q/3$,
 $q/4$ or $q/64$, up to primes above the trial bound. Skipping ahead by any number of steps gives
-non-overlapping streams for parallel computations. The output, which leaves out component 0 of each
+non-overlapping streams for parallel computations. The output, which leaves out component 1 of each
 state, passes TestU01 SmallCrush, Crush and BigCrush for all nine sets, and every p-value that
 TestU01 flagged was rechecked with other seeds and did not come back. Every WEAK Dieharder result
 passed when rerun with more samples, apart from \code{diehard\_sums} on \code{N96}, a test that
@@ -562,11 +566,20 @@ repeat the period checks.
 
 \section*{AI assistance}
 \addcontentsline{toc}{section}{AI assistance}
-The integer generator of version 2.0 (\code{src/integer\_code/}), its tests and the TestU01 runner
-were written by Claude (Anthropic) from the papers~\cite{savvidy2015,savvidy2016}, under the
-author's direction; the author reviewed them and decided the design choices. This report and the
-README for 2.0 were written with the help of Claude and reviewed by the author. The first version
-of the generator output all $N$ components of the state; it was changed to leave out component 0
+The code that constructs the matrices and computes their spectra, in Python and Cython, was
+written by the author alone in 2020. The floating-point generator of \S\ref{sec:float} was written in 2025
+with the help of AI (the commits record GitHub Copilot), and its TestU01 and Dieharder scripts with
+the help of Claude (Anthropic).
+The integer generator of version 2.0 (\code{src/integer\_code/}), its tests, the period checks,
+the skipping, the TestU01 runner and the PARI/GP scripts were written by Claude from the
+papers~\cite{savvidy2015,savvidy2016}, at the author's request and under the author's direction.
+The author decided what to build and how to check it: the papers as the only source, the features,
+the statistical tests and their rechecks, leaving out component 1 of the output, and the PARI/GP
+check of the row $N = 60$ of \cite[Table 1]{savvidy2015}. The implementation choices of
+\S\ref{sec:choices} and the algorithms of \S\ref{sec:period} were proposed and made by Claude. The
+author reviewed the results, this report and the README, which were written with the help of
+Claude. The first version
+of the generator output all $N$ components of the state; it was changed to leave out component 1
 after TestU01 Crush found the failures described in \S\ref{sec:first}.
 
 \section*{Acknowledgements}
@@ -574,8 +587,9 @@ after TestU01 Crush found the failures described in \S\ref{sec:first}.
 To my friend rembesques.
 
 %======================================================================
+{\small
 \begin{thebibliography}{99}
-\setlength{\itemsep}{1pt}
+\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}
 \addcontentsline{toc}{section}{References}
 
 \bibitem{savvidy1991}
@@ -589,7 +603,8 @@ K.~G. Savvidy,
 The MIXMAX random number generator,
 \emph{Computer Physics Communications} \textbf{196} (2015) 161--165,
 \href{https://doi.org/10.1016/j.cpc.2015.06.003}{doi:10.1016/j.cpc.2015.06.003},
-\href{https://arxiv.org/abs/1403.5355}{arXiv:1403.5355}.
+\href{https://arxiv.org/abs/1403.5355}{arXiv:1403.5355}. Equation numbers in this report follow the journal
+version; the arXiv version numbers eqs.~8--12 as 11--15.
 
 \bibitem{savvidy2016}
 K.~Savvidy and G.~Savvidy,
@@ -647,8 +662,9 @@ Mersenne twister: a 623-dimensionally equidistributed uniform pseudo-random numb
 M.~Liarmakopoulos,
 mixmax-py: The MIXMAX random number generator in exact integer arithmetic, and the spectral
 analysis of its C-system matrices $A(N,s,m)$, version 2.0.0, Zenodo (2026),
-\href{https://doi.org/10.5281/zenodo.25440952}{doi:10.5281/zenodo.25440952}.
+\href{https://doi.org/10.5281/zenodo.25627307}{doi:10.5281/zenodo.25627307}.
 
 \end{thebibliography}
+}
 
 \end{document}
