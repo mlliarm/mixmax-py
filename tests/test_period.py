@@ -118,7 +118,7 @@ def test_berlekamp_massey_finds_fibonacci():
 
 @pytest.mark.parametrize("N", list(range(4, 41)) + [64, 120, 256])
 def test_characteristic_polynomial_agrees_with_the_paper_recursion(N):
-    """m = 1: Berlekamp-Massey against [1] eqs. 13-14."""
+    """m = 1: Berlekamp-Massey against [1] eqs. 10-11."""
     for s in (0, 1, -1, 6, 487013230256099064):
         expected = [c % P for c in characteristic_polynomial(N, s)]
         assert characteristic_polynomial_mod(N, s, 1) == expected

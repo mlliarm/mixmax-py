@@ -12,6 +12,9 @@ identifiers:
   - type: doi
     value: 10.5281/zenodo.25440953
     description: "Version 1.0.0 on Zenodo"
+  - type: doi
+    value: 10.5281/zenodo.25627307
+    description: "Version 2.0.0 on Zenodo"
 abstract: >-
   The MIXMAX pseudorandom number generator of K. Savvidy and G. Savvidy in exact integer
   arithmetic modulo the Mersenne prime 2^61 - 1, written from the papers, in pure Python and
@@ -19,8 +22,8 @@ abstract: >-
   A(N,s,m), all parameter sets of the papers, and skipping ahead by any number of steps in
   O(N^2 log S) operations. Exact checks of the period conditions show that the characteristic
   polynomials of all nine parameter sets are irreducible, and give the factor by which each
-  period falls short of the maximum q = (p^N - 1)/(p - 1). The output (components 1 to N-1 of
-  each state vector) passes TestU01 SmallCrush, Crush and BigCrush for all nine sets, with every
+  period falls short of the maximum q = (p^N - 1)/(p - 1). The output (components 2 to N of
+  each state vector, all but the first) passes TestU01 SmallCrush, Crush and BigCrush for all nine sets, with every
   flagged p-value rechecked with other seeds, and the Dieharder suite, apart from diehard_sums
   on N = 96, a test that Dieharder marks "Do Not Use". A report (report/mixmax-report.pdf)
   describes the implementation, the period checks and the tests. The repository also

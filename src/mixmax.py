@@ -3,6 +3,8 @@
 # mixmax-py - construction and spectral analysis of the MIXMAX C-system matrices A(N,s,m).
 #
 # Copyright (C) 2019-2026  Michail Liarmakopoulos <mlliarm@yandex.com>
+# Written in 2025 with the help of AI (the commits record GitHub Copilot), edited with Claude
+# (Anthropic) in 2026; see "AI assistance" in README.md.
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by

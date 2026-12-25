@@ -1,5 +1,5 @@
 """
-Tests of skipping ahead (src/integer_code/skip.py, [1] eq. 15): against plain iteration,
+Tests of skipping ahead (src/integer_code/skip.py, [1] eq. 12): against plain iteration,
 against the dense matrix power A^S mod p, and against the periods found by period.py.
 """
 

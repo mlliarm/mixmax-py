@@ -26,7 +26,8 @@ The MIXMAX generator in exact integer arithmetic modulo the prime p = 2^61 - 1.
 Written from the two papers only:
 
 [1] K. Savvidy, The MIXMAX random number generator, Comput. Phys. Commun. (2015),
-    doi:10.1016/j.cpc.2015.06.003, arXiv:1403.5355
+    doi:10.1016/j.cpc.2015.06.003, arXiv:1403.5355 (equation numbers here follow the
+    journal version; the arXiv version numbers eqs. 8-12 as 11-15)
 [2] K. Savvidy, G. Savvidy, Spectrum and entropy of C-systems. MIXMAX random number
     generator, Chaos, Solitons & Fractals (2016), doi:10.1016/j.chaos.2016.05.003,
     arXiv:1510.06274
@@ -44,8 +45,9 @@ from 1 to 2, and all others cancel. So, with the partial sums b_{i-1} = a_1 + ..
     a'_i = a'_{i-1} + m b_{i-1} + a_i            for i = 1 ... N-1
     a'_2 = a'_2 + s a_1                          (the "magic" entry, applied last)
 
-all modulo p. With m = 1 this is exactly [1] eqs. 11-12. The tests check it against the
-dense matrix product.
+all modulo p. With m = 1 this is [1] eqs. 8-9, whose indices are one higher: their a_i
+and b_i are a_{i-1} and b_{i-1} here, and their eq. 9 must be read with a'_{i-1}, not a_{i-1}.
+The tests check it against the dense matrix product.
 
 The following are choices of this implementation, not prescribed by the papers:
   * Seeding: an integer seed is expanded to N state components with SHA-256; a state
@@ -53,7 +55,8 @@ The following are choices of this implementation, not prescribed by the papers:
   * The state is multiplied by A once before the first output, so the seed vector itself
     is never output.
   * Every iteration outputs components 1 ... N-1 of the new state vector, in order;
-    component 0 is not output. Rows 0 and 1 of A differ only in column 1, so
+    component 0 (component 1 in the numbering of the papers and of the report) is not
+    output. Rows 0 and 1 of A differ only in column 1, so
     a'_1 = a'_0 + a_1: if a'_0 were output too, the output sequence would satisfy the
     three-term relation x_t = x_{t-1} + x_{t-N}, the structure of a lagged Fibonacci
     generator with lags 1 and N. With all N components output, N = 8 failed 15 of the 144
@@ -150,7 +153,7 @@ def _poly_mul(f: list, g: list) -> list:
 def characteristic_polynomial(N: int, s: int) -> list:
     """
     The characteristic polynomial P_N(x) = det(x I - A(N, s)) of the two-parameter matrix
-    (m = 1), from the recursion of [1] eqs. 13-14, for N >= 4:
+    (m = 1), from the recursion of [1] eqs. 10-11, for N >= 4:
 
         M_0 = 1,  M_1 = 2x,  M_2 = 3x^2 + x,  M_j = 2x M_{j-1} + (1 - x) x M_{j-2}
         P_N(x) = -x [ (2x + s) M_{N-3} + (1 - x)(x + s) M_{N-4} ] + (x - 1)^N
@@ -158,7 +161,7 @@ def characteristic_polynomial(N: int, s: int) -> list:
     Returns the integer coefficients [c_0, c_1, ..., c_N] of c_0 + c_1 x + ... + c_N x^N.
     """
     if N < 4:
-        raise ValueError("the recursion of [1] eq. 14 needs N >= 4")
+        raise ValueError("the recursion of [1] eq. 11 needs N >= 4")
     M = [[1], [0, 2], [0, 1, 3]]
     for _ in range(3, N - 2):
         M.append(_poly_add(_poly_mul([0, 2], M[-1]), _poly_mul([0, 1, -1], M[-2])))
@@ -232,7 +235,7 @@ class MixMax:
     def skip(self, S: int) -> None:
         """
         Advance the state by S steps, with the same effect as S calls to iterate(), in
-        O(N^2 log S) operations ([1] eq. 15; see skip.py). Each step gives N - 1 outputs,
+        O(N^2 log S) operations ([1] eq. 12; see skip.py). Each step gives N - 1 outputs,
         so from a fresh generator, skip(S) skips the first S (N - 1) outputs.
         """
         if S < 0:
