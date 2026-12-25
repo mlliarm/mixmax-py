@@ -399,7 +399,8 @@ dieharder -g 201 -f Dieharder_64bit_N256_s-1_m1.bin -a
 * matplotlib>=3.3.4 (for the plots)
 * cython>=0.29.26 and setuptools (only to build the Cython modules)
 * pytest>=6.2.5 (only to run the tests)
-* sympy>=1.11 (optional, for the period checks: primality tests and proofs)
+* sympy>=1.11 (for the period checks: primality tests and proofs; without it, the period checks
+  use Miller–Rabin and leave large factors as probable primes, and `test_prove_prime` is skipped)
 * TestU01 and Dieharder (only for the statistical tests)
 
 ## How to cite
