@@ -631,14 +631,16 @@ def format_report(name: str, res: dict) -> str:
     return "\n".join(lines)
 
 
-# [1] Table 1: (N, s, q / period) for the two-parameter matrices A(N, s) = A(N, s, 1)
+# [1] Table 1: (N, s, q / period) for the two-parameter matrices A(N, s) = A(N, s, 1), N <= 256.
+# The row N = 60, s = 4 is left out: it uses a doubly special matrix, a32 = a54 = 3 + s.
 PAPER_TABLE_1 = [(10, -1, 4), (16, 6, 32), (40, 1, 4), (44, 0, 4), (64, 6, 8), (88, 1, 2),
                  (256, -1, 1)]
 
 
 def main(argv=None) -> None:
     """python3 -m integer_code.period [NAME ...] [--paper]: the period checks for the named
-    parameter sets (all nine by default); with --paper, first the rows of [1] Table 1."""
+    parameter sets (all nine by default); with --paper, first the rows of [1] Table 1 that
+    use A(N, s)."""
     args = list(argv if argv is not None else sys.argv[1:])
     paper = "--paper" in args
     names = [a for a in args if a != "--paper"] or list(PARAMETERS)
@@ -646,7 +648,8 @@ def main(argv=None) -> None:
     print("Period checks for the MIXMAX matrices A(N,s,m) modulo p = 2^61 - 1")
     print("(src/integer_code/period.py; see its docstring for the method)\n")
     if paper:
-        print("Validation: the rows of [1] Table 1 (m = 1) with N <= 256\n")
+        print("Validation: the rows of [1] Table 1 with N <= 256 that use A(N, s) = A(N, s, 1)\n"
+              "(all but N = 60, s = 4, which uses a doubly special matrix)\n")
         for N, s, ratio in PAPER_TABLE_1:
             res = period(N, s, 1, log=log)
             print(format_report(f"[1] Table 1, q / period = {ratio}", res) + "\n", flush=True)

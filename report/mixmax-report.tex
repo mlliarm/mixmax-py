@@ -157,7 +157,7 @@ Name & $N$ & $s$ & $m$ & Entropy $h$ & $\log_{10} q$ & Source \\
 \code{N96}  & 96  & 0 & $2^{55}+1$ & 3583.6 & 1745 & \cite[Table 3]{savvidy2016} \\
 \code{N120} & 120 & 1 & $2^{51}+1$ & 4171.4 & 2185 & \cite[Table 3]{savvidy2016} \\
 \code{N240} & 240 & 487013230256099140 & $2^{51}+1$ & 8679.2 & 4389 & \cite[Table 3]{savvidy2016} \\
-\code{N256} & 256 & $-1$ & 1 & 164.5 & 4682 & \cite[Table 1]{savvidy2016}, \cite[Table 1]{savvidy2015} \\
+\code{N256} & 256 & $-1$ & 1 & 164.5 & 4682 & \cite[Table 1]{savvidy2016} \\
 \code{N256-large-s} & 256 & 487013230256099064 & 1 & 193.6 & 4682 & \cite[Table 1]{savvidy2016} \\
 \bottomrule
 \end{tabular}
@@ -213,8 +213,8 @@ definitions in the papers, with exact integer arithmetic:
 \item the period computation of \S\ref{sec:period}: for small primes $p$, the irreducibility test
   agrees with a search for divisors and the computed period equals the period found by iterating
   the recursion; the characteristic polynomial agrees with \cite[eqs.~13--14]{savvidy2015} up to
-  $N = 256$ and with $\det(xI-A)$ for $m \neq 1$; and the results agree with
-  \cite[Table 1]{savvidy2015};
+  $N = 256$ and with $\det(xI-A)$ for $m \neq 1$; and the results agree with the rows of
+  \cite[Table 1]{savvidy2015} that use the matrix~(\ref{eq:matrix}) (\S\ref{sec:period});
 \item skipping $S$ steps (\S\ref{sec:skip}) equals $S$ iterations, the dense matrix power
   $A^S \bmod p$, and the sum of two smaller skips; skipping by the periods found in
   \S\ref{sec:period} returns to the same state.
@@ -304,9 +304,17 @@ So the periods of \code{N8}, \code{N96}, \code{N120} and \code{N240} are at most
 $q/64$ and $q/2$, where \cite{savvidy2016} gives $q$. These reductions remove at most two of the
 digits of $q$.
 
-As a check, the same code gives the values of $q$/period in \cite[Table 1]{savvidy2015} for all
-its rows with $N \le 256$: 4, 32, 4, 4, 8, 2 and 1 for $N = 10$, 16, 40, 44, 64, 88 and 256. The
-full output is in \nolinkurl{results/period/period_report.txt}.
+As a check, the same code gives the values of $q$/period in \cite[Table 1]{savvidy2015} for the
+seven rows with $N \le 256$ that use the matrix~(\ref{eq:matrix}): 4, 32, 4, 4, 8, 2 and 1 for
+$N = 10$, 16, 40, 44, 64, 88 and 256. The full output is in
+\nolinkurl{results/period/period_report.txt}. The eighth row, $N = 60$ with $s = 4$, uses a doubly
+special matrix with $a_{32} = a_{54} = 3 + s$ \cite[Table 1]{savvidy2015}, which the code does not
+build. That matrix was checked with PARI/GP version 2.15.2 \cite{pari}, with the scripts in
+\nolinkurl{results/period/pari/} (output in \nolinkurl{results/period/pari_N60_report.txt}): its characteristic
+polynomial is irreducible modulo $p$, as \cite{savvidy2015} states, and $q$/period $= 1$ up to the
+prime factors of a 140-digit part of $\Phi_{20}(p)$ that PARI/GP did not factor in ten minutes
+(\cite{savvidy2015} reports $q$ fully factored for this $N$). With $s$ added to $a_{32}$ alone, the
+characteristic polynomial for $N = 60$ and $s = 4$ is reducible.
 
 %======================================================================
 \section{Skipping ahead}\label{sec:skip}
@@ -567,6 +575,7 @@ To my friend rembesques.
 
 %======================================================================
 \begin{thebibliography}{99}
+\setlength{\itemsep}{1pt}
 \addcontentsline{toc}{section}{References}
 
 \bibitem{savvidy1991}
@@ -622,6 +631,11 @@ Lucas pseudoprimes,
 H.~C. Pocklington,
 The determination of the prime or composite nature of large numbers by Fermat's theorem,
 \emph{Proceedings of the Cambridge Philosophical Society} \textbf{18} (1914--1916) 29--30.
+
+\bibitem{pari}
+The PARI~Group,
+PARI/GP version 2.15.2, Univ.\ Bordeaux, 2022,
+\url{http://pari.math.u-bordeaux.fr/}.
 
 \bibitem{matsumoto1998}
 M.~Matsumoto and T.~Nishimura,

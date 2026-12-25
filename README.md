@@ -77,7 +77,7 @@ entropy $h$ and the period $q = (p^N - 1)/(p - 1)$ are the values given in the p
 | `N96` | 96 | 0 | $2^{55}+1$ | 3583.6 | 1745 | [1] Table 3 |
 | `N120` | 120 | 1 | $2^{51}+1$ | 4171.4 | 2185 | [1] Table 3 |
 | `N240` | 240 | 487013230256099140 | $2^{51}+1$ | 8679.2 | 4389 | [1] Table 3 |
-| `N256` | 256 | $-1$ | 1 | 164.5 | 4682 | [1] Table 1, [7] Table 1 |
+| `N256` | 256 | $-1$ | 1 | 164.5 | 4682 | [1] Table 1 |
 | `N256-large-s` | 256 | 487013230256099064 | 1 | 193.6 | 4682 | [1] Table 1 |
 
 [1] describes $N = 240$ as the best of the three-parameter family. `N256` is the original MIXMAX,
@@ -117,7 +117,8 @@ definitions in the papers, with exact integer arithmetic:
 * the period checks below: for small primes $p$, the irreducibility test agrees with a search
   for divisors and the computed period equals the period found by iterating the recursion; the
   characteristic polynomial agrees with [7] eqs. 13–14 up to $N = 256$ and with
-  $\det(xI - A)$ for $m \neq 1$; and the results agree with [7] Table 1;
+  $\det(xI - A)$ for $m \neq 1$; and the results agree with the rows of [7] Table 1 that use
+  $A(N, s)$ (see below);
 * skipping $S$ steps equals $S$ iterations, the dense matrix power $A^S \bmod p$, and the sum of
   two smaller skips; skipping by the periods found below returns to the same state.
 
@@ -162,8 +163,15 @@ this is of order one over the bound. Two cases are at the limits of the method:
 
 So the period of `N8`, `N96`, `N120` and `N240` is at most $q/4$, $q/3$, $q/64$ and $q/2$, where
 [1] gives $q$. These reductions remove at most two of the digits of $q$. The same code gives the
-values of $q$ / period in [7] Table 1 for all its rows with $N \le 256$ (4, 32, 4, 4, 8, 2 and 1 for
-$N = 10$, 16, 40, 44, 64, 88 and 256). The full output is in `results/period/period_report.txt`.
+values of $q$ / period in [7] Table 1 for the seven rows with $N \le 256$ that use $A(N, s)$ (4, 32,
+4, 4, 8, 2 and 1 for $N = 10$, 16, 40, 44, 64, 88 and 256). The full output is in
+`results/period/period_report.txt`. The eighth row, $N = 60$ with $s = 4$, uses a doubly special
+matrix with $a_{32} = a_{54} = 3 + s$ ([7] Table 1), which the code does not build. That matrix was
+checked with PARI/GP version 2.15.2 [8], with the scripts in `results/period/pari/` (output in
+`results/period/pari_N60_report.txt`): its characteristic polynomial is irreducible modulo $p$, as
+[7] states, and $q$ / period $= 1$ up to the prime factors of a 140-digit part of $\Phi_{20}(p)$
+that PARI/GP did not factor in ten minutes ([7] reports $q$ fully factored for this $N$). With $s$
+added to $a_{32}$ alone, the characteristic polynomial for $N = 60$ and $s = 4$ is reducible.
 
 ### Skipping ahead
 `rng.skip(S)` advances the state by $S$ steps, with the same effect as $S$ calls to
@@ -302,11 +310,18 @@ also runs single tests of Crush (`maxoft10`, `weightdistrib8`) and of BigCrush (
 `collisionover14`, `gap128`, `savir2`, `randomwalk50`, `hammingweight2`) with the parameters the battery
 uses, to recheck a suspect p-value with other seeds.
 
-The period checks, from `src/` (about 7 minutes on one core; `--paper` adds the rows of [7]
-Table 1):
+The period checks, from `src/`, take about 7 minutes on one core; `--paper` adds the rows of [7]
+Table 1 that use $A(N, s)$:
 
 ```bash
 python3 -m integer_code.period --paper > ../results/period/period_report.txt
+```
+
+The PARI/GP check of the row $N = 60$, $s = 4$ of [7] Table 1, from anywhere (needs `gp`; about 10
+minutes, three `gp` processes at the lowest priority):
+
+```bash
+results/period/pari/run_pari_check.sh
 ```
 
 Run the tests from the repository root:
@@ -423,3 +438,4 @@ generator, Chaos, Solitons & Fractals (2016), [(DOI)](https://doi.org/10.1016/j.
 - [5] [TestU01 docs](https://simul.iro.umontreal.ca/testu01/tu01.html)
 - [6] [Dieharder test suite](https://webhome.phy.duke.edu/~rgb/General/dieharder.php)
 - [7] Konstantin Savvidy, The MIXMAX random number generator, Computer Physics Communications (2015), [(DOI)](https://doi.org/10.1016/j.cpc.2015.06.003), [(arxiv)](https://arxiv.org/abs/1403.5355).
+- [8] The PARI Group, PARI/GP version 2.15.2, Univ. Bordeaux, 2022, [http://pari.math.u-bordeaux.fr/](http://pari.math.u-bordeaux.fr/).

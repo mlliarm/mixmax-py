@@ -1,0 +1,22 @@
+PARI/GP 2.15.2; p = 2^61 - 1, N = 60, s = 4
+matrix of eq. 2:       a32 = 7, a54 = 3, det = 1
+doubly special matrix: a32 = 7, a54 = 7, det = 1
+matrix of eq. 2:       irreducible = 0, degrees of the factors = [1, 1, 58]
+doubly special matrix: irreducible = 1
+Phi_2(p): 19 digits, 1 factors, 0 s
+Phi_3(p): 37 digits, 2 factors, 0 s
+Phi_4(p): 37 digits, 5 factors, 0 s
+Phi_5(p): 74 digits, 7 factors, 1 s
+Phi_6(p): 37 digits, 3 factors, 0 s
+Phi_10(p): 74 digits, 6 factors, 1 s
+Phi_12(p): 74 digits, 3 factors, 59 s
+Phi_15(p): 147 digits, 7 factors, 4 s
+Phi_20(p): 147 digits, 2 factors, 600 s, full factoring timed out: trial division to 10^8 only
+Phi_30(p): 147 digits, 3 factors, 18 s
+Phi_60(p): 294 digits, 6 factors, 6 s
+x^q = 1 (the period divides q): 1
+prime factors of q found: 44 (all proved prime by isprime: 1)
+parts of q left unfactored [d, digits]: [[20, 140]]
+primes r with x^(q/r) = 1: []
+unfactored parts c with x^(q/c) = 1: []
+=> q / period = 1 up to the prime factors of the unfactored parts
