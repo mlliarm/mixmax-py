@@ -25,3 +25,6 @@ report/*.aux
 report/*.log
 report/*.out
 report/*.toc
+
+# intermediate factor files of the PARI/GP check
+results/period/pari/factors/

@@ -1,7 +1,8 @@
 Period checks for the MIXMAX matrices A(N,s,m) modulo p = 2^61 - 1
 (src/integer_code/period.py; see its docstring for the method)
 
-Validation: the rows of [1] Table 1 (m = 1) with N <= 256
+Validation: the rows of [1] Table 1 with N <= 256 that use A(N, s) = A(N, s, 1)
+(all but N = 60, s = 4, which uses a doubly special matrix)
 
 [1] Table 1, q / period = 4: N = 10, s = -1, m = 1
   characteristic polynomial: irreducible modulo p
